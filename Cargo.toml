@@ -6,6 +6,7 @@ edition = "2018"
 description = "A small library that provides a very limited API for AES-SIV encryption."
 repository = "https://github.com/skunkteam/aes-siv/"
 license = "MIT OR Apache-2.0"
+publish = false
 
 [lib]
 crate-type = ["cdylib", "rlib"]
