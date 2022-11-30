@@ -23,7 +23,7 @@ impl Cipher {
         if key.len() != <Algorithm as KeySizeUser>::key_size() {
             return Err(JsError::new("invalid key length"));
         }
-        let siv = Aes128Siv::new_from_slice(key).unwrap();
+        let siv = Algorithm::new_from_slice(key).unwrap();
         Ok(Self { siv })
     }
 

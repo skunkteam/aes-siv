@@ -19,4 +19,3 @@ build: clean
 
 clean:
     rm -rf pkg/
-
