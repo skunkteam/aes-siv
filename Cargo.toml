@@ -16,7 +16,7 @@ name = "aes_siv_wasm"
 default = ["wee_alloc"]
 
 [dependencies]
-wasm-bindgen = "0.2.85"
+wasm-bindgen = "0.2.87"
 
 # The `console_error_panic_hook` crate provides better debugging of panics by
 # logging them with `console.error`. This is great for development, but requires
@@ -33,7 +33,7 @@ wee_alloc = { version = "0.4.5", optional = true }
 aes-siv = { version = "0.7.0", default-features = false, features = ["alloc"] }
 
 [dev-dependencies]
-wasm-bindgen-test = "0.3.35"
+wasm-bindgen-test = "0.3.37"
 hex-literal = "0.4.1"
 
 [profile.release]
