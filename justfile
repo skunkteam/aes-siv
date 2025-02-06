@@ -5,7 +5,7 @@ alias b := build
 
 # Use wasm-pack to test the library in NodeJS.
 test:
-    wasm-pack test --node
+    wasm-pack test --release --node
 
 # Use wasm-pack to build the library into the `pkg` directory
 build: clean
