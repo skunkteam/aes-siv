@@ -1,4 +1,4 @@
-# Small AES-SIV implementation for NodeJS using Rust/WASM
+# Small deterministic AES-SIV implementation for NodeJS using Rust/WASM
 
 Implementation of deterministic authenticated encryption using the AES-SIV algorithm as described in this memo: <https://www.rfc-editor.org/rfc/rfc5297.html>
 

@@ -1,0 +1,9 @@
+# Allow rustfmt to format our doc comments, such an awesome feature 😍
+wrap_comments = true
+comment_width = 100
+format_code_in_doc_comments = true
+
+# Prefer to use field init shorthands, e.g. `Struct { field }` instead of `Struct { field: field }`
+use_field_init_shorthand = true
+
+format_strings = true
