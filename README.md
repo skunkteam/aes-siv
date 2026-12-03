@@ -4,7 +4,7 @@
 
 Implementation of deterministic authenticated encryption using the AES-SIV algorithm as described in this memo: <https://www.rfc-editor.org/rfc/rfc5297.html>
 
-The repository builds the Rust library crate `aes_siv_wasm` (`[Cargo.toml:lib]`, package `aes-siv` v1.0.0, `publish = false`) into a Node.js-targeted WebAssembly package using `wasm-pack` (`[justfile:build]`: `wasm-pack build --target nodejs --scope skunkteam --weak-refs`). Release builds optimize for size and performance with `opt-level = 3`, `lto = "fat"`, `codegen-units = 1`, and `strip = true` (`[Cargo.toml:profile.release]`).
+The repository builds the Rust library crate `aes_siv_wasm` (`[Cargo.toml:lib]`, package `aes-siv` v1.0.0, `publish = false`) into a Node.js-targeted WebAssembly package using `wasm-pack` (`[justfile:build]`: `wasm-pack build --target nodejs --scope skunkteam --weak-refs`). Release builds configure `opt-level = 3`, `lto = "fat"`, and `codegen-units = 1` (`[Cargo.toml:profile.release]`).
 
 ## Subdirectories & System Boundaries
 
