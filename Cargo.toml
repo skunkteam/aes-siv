@@ -33,4 +33,3 @@ js-sys = "0.3.77"
 opt-level = 3
 lto = "fat"
 codegen-units = 1
-strip = true
