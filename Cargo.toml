@@ -13,7 +13,7 @@ crate-type = ["cdylib", "rlib"]
 name = "aes_siv_wasm"
 
 [dependencies]
-wasm-bindgen = { version = "0.2.100", features = ["strict-macro"] }
+wasm-bindgen = { version = "0.2.130", features = ["strict-macro"] }
 
 # The `console_error_panic_hook` crate provides better debugging of panics by
 # logging them with `console.error`. This is great for development, but requires
@@ -22,12 +22,12 @@ wasm-bindgen = { version = "0.2.100", features = ["strict-macro"] }
 console_error_panic_hook = { version = "0.1.7", optional = true }
 
 # The actual aes-siv implementation.
-aes-siv = { version = "0.7.0", default-features = false, features = ["alloc"] }
+aes-siv = { version = "0.8.0", default-features = false, features = ["alloc", "zeroize"] }
 
 [dev-dependencies]
-wasm-bindgen-test = "0.3.50"
-hex-literal = "0.4.1"
-js-sys = "0.3.77"
+wasm-bindgen-test = "0.3.80"
+hex-literal = "1.1.0"
+js-sys = "0.3.107"
 
 [profile.release]
 opt-level = 3

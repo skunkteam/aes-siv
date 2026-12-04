@@ -1,0 +1,1017 @@
+{
+  "schema_version": 1,
+  "algorithm": "AES-128-SIV (RFC 5297)",
+  "aad_convention": "single-element [aad] (empty Uint8Array is [b\"\"], not [])",
+  "generated_from_commit": "3d3819f",
+  "generated_from_crates": {
+    "aes-siv": "0.7.0",
+    "wasm-bindgen": "0.2.100"
+  },
+  "xorshift32_spec": "32-bit unsigned xorshift32: state = (state ^ (state << 13)) >>> 0; state = (state ^ (state >>> 17)) >>> 0; state = (state ^ (state << 5)) >>> 0; byte = state & 0xff;",
+  "vectors": [
+    {
+      "id": "rfc5297-a1",
+      "description": "RFC 5297 Appendix A.1 deterministic AES-128-SIV test vector (24B AAD, 14B plaintext)",
+      "tags": [
+        "rfc5297",
+        "appendix-a1",
+        "pt-lt-16",
+        "q-mask-v8-only"
+      ],
+      "key_hex": "fffefdfcfbfaf9f8f7f6f5f4f3f2f1f0f0f1f2f3f4f5f6f7f8f9fafbfcfdfeff",
+      "aad_hex": "101112131415161718191a1b1c1d1e1f2021222324252627",
+      "plaintext_hex": "112233445566778899aabbccddee",
+      "ciphertext_hex": "85632d07c6e8f37f950acd320a2ecc9340c02b9690c4dc04daef7f6afe5c"
+    },
+    {
+      "id": "key-all-zero",
+      "description": "All-0x00 32-byte key with 16B AAD and 32B plaintext",
+      "tags": [
+        "key-diversity",
+        "key-zero",
+        "k1-eq-k2",
+        "block-boundary"
+      ],
+      "key_hex": "0000000000000000000000000000000000000000000000000000000000000000",
+      "aad_hex": "3748c95f8318d5c452aa347e4af2fa18",
+      "plaintext_hex": "544b8e1648eb96c05de53574c9783157f5a2e6f1d24635dda3248aa05acf2987",
+      "ciphertext_hex": "39337fa617a4f2cc04635817a3055f9a885b025b6a1380d23f445cf6cff96403a6ed07d27ab4e869e410b3fa5e46ec58"
+    },
+    {
+      "id": "key-all-ff",
+      "description": "All-0xFF 32-byte key with 16B AAD and 32B plaintext",
+      "tags": [
+        "key-diversity",
+        "key-ff",
+        "k1-eq-k2",
+        "block-boundary"
+      ],
+      "key_hex": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "aad_hex": "754a4b59993b8c727891fe4343d6c4e6",
+      "plaintext_hex": "924d081c66af3625d79b03a7eb2881d310704bc3d18f8d4acd48bb137b504b04",
+      "ciphertext_hex": "ad2393a2d286b5a58f3740f8d99d3e417c94473b5d75262c268f6f2da1aefa25b38aa34ad15b593dfab2deb8e40f4988"
+    },
+    {
+      "id": "key-sequential",
+      "description": "Sequential 0x00..0x1f 32-byte key with 24B AAD and 24B plaintext",
+      "tags": [
+        "key-diversity",
+        "key-sequential"
+      ],
+      "key_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "aad_hex": "b34ccd53b77f2c97f2efc890618674621878dadae2366605",
+      "plaintext_hex": "d04f8a1a7c8c6f93fda0c99ae20cbf2daf8f7e58596707d3",
+      "ciphertext_hex": "95a0f79a72ea58d63bdac7fd73a922e17e1b87602ac032b788b03495941d61715683fa8c035114e3"
+    },
+    {
+      "id": "key-k1-equals-k2-nist",
+      "description": "Non-trivial K1 == K2 key (FIPS 197 key repeated) verifying separate S2V/CTR key usage",
+      "tags": [
+        "key-diversity",
+        "k1-eq-k2"
+      ],
+      "key_hex": "2b7e151628aed2a6abf7158809cf4f3c2b7e151628aed2a6abf7158809cf4f3c",
+      "aad_hex": "f14e4f55ad5c7521d8d402ad68a24a9ca787ef41",
+      "plaintext_hex": "2f12f1b0bbc0b512b51f2cb76dadb83e26191f9c20e9195880eed9ea4135600c5067d8cc",
+      "ciphertext_hex": "164e938d4931676f7e6cae560f62c0c62838821be4d702be354692ca757787d42c387f00b29ddb5cce734ac8440c6f804a36a590"
+    },
+    {
+      "id": "key-rfc-swapped-halves",
+      "description": "RFC A.1 key with K1 and K2 halves swapped (catches K1/K2 ordering bugs)",
+      "tags": [
+        "key-diversity",
+        "k1-k2-order"
+      ],
+      "key_hex": "f0f1f2f3f4f5f6f7f8f9fafbfcfdfefffffefdfcfbfaf9f8f7f6f5f4f3f2f1f0",
+      "aad_hex": "101112131415161718191a1b1c1d1e1f2021222324252627",
+      "plaintext_hex": "112233445566778899aabbccddee",
+      "ciphertext_hex": "821ac6a4f8703e0941d5230fcb6e38e4281616c80153ee927fbf4bdf0b5d"
+    },
+    {
+      "id": "key-high-entropy-a",
+      "description": "High-entropy distinct K1/K2 key A with 16B AAD and 32B plaintext",
+      "tags": [
+        "key-diversity",
+        "high-entropy"
+      ],
+      "key_hex": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+      "aad_hex": "0e1334ff6a10afa0906be780e7034d8f",
+      "plaintext_hex": "6d1073b6a1e3eca49f24e68a648986c099e62a07a80193c1678adddf61eca37b",
+      "ciphertext_hex": "89e4a7932cbcea512a0042b91a3568fb093fc6c17a7f93e96e45f7ce6707f94b92c1a001621504ab019b71ae17fc98a0"
+    },
+    {
+      "id": "key-high-entropy-b",
+      "description": "High-entropy distinct K1/K2 key B with 16B AAD and 32B plaintext",
+      "tags": [
+        "key-diversity",
+        "high-entropy"
+      ],
+      "key_hex": "d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35",
+      "aad_hex": "4c11b6f97033f616ba502dbdee277371",
+      "plaintext_hex": "ab16f5bc8fa74c41155ad05946d936447c348735abc82b5609e6ec6c4073c1f8",
+      "ciphertext_hex": "7b1fe55a5302ba1c2cde9653162e1c2a2108dad2a9c6fd78dca96a150c410d8cd600c40d659eaae96b734d28bcdf746a"
+    },
+    {
+      "id": "key-high-entropy-c",
+      "description": "High-entropy distinct K1/K2 key C with 16B AAD and 32B plaintext",
+      "tags": [
+        "key-diversity",
+        "high-entropy"
+      ],
+      "key_hex": "4e07408562bedb8b60ce05c1decfe3ad16b72230967de01f640b7e4729b49fce",
+      "aad_hex": "8a1730f35e7756f3302e1b6ecc77c3f5",
+      "plaintext_hex": "e91477ba958415f73f611a644ffd08bac3cbb2ae2320a1cfee82e85960aa028f",
+      "ciphertext_hex": "ed98f7ca3dbaedb41b159bddf47e8b38cab8b49a731322d630538c38b3fc0fc0a56c3f057493fe73c51d42b72e4d3703"
+    },
+    {
+      "id": "empty-pt-empty-aad-rfc",
+      "description": "Empty plaintext (0B) and empty AAD (0B) with RFC key; verifies [b\"\"] AAD convention",
+      "tags": [
+        "empty",
+        "empty-pt",
+        "empty-aad",
+        "aad-convention",
+        "pt-lt-16"
+      ],
+      "key_hex": "fffefdfcfbfaf9f8f7f6f5f4f3f2f1f0f0f1f2f3f4f5f6f7f8f9fafbfcfdfeff",
+      "aad_hex": "",
+      "plaintext_hex": "",
+      "ciphertext_hex": "499e3994710218de7582e0f2c0ab5ed0"
+    },
+    {
+      "id": "empty-pt-empty-aad-zero",
+      "description": "Empty plaintext (0B) and empty AAD (0B) with all-zero key",
+      "tags": [
+        "empty",
+        "empty-pt",
+        "empty-aad",
+        "aad-convention",
+        "key-zero",
+        "pt-lt-16"
+      ],
+      "key_hex": "0000000000000000000000000000000000000000000000000000000000000000",
+      "aad_hex": "",
+      "plaintext_hex": "",
+      "ciphertext_hex": "ee1b98fdad31f877c8542eb56cf30fe5"
+    },
+    {
+      "id": "empty-pt-aad-15",
+      "description": "Empty plaintext (0B) with 15B AAD (incomplete CMAC block)",
+      "tags": [
+        "empty",
+        "empty-pt",
+        "block-boundary",
+        "aad-15",
+        "pt-lt-16"
+      ],
+      "key_hex": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+      "aad_hex": "2cf110764d04bf37d7e37d69e46b17",
+      "plaintext_hex": "",
+      "ciphertext_hex": "cd0aa7f6d5eb18682247011bab108017"
+    },
+    {
+      "id": "empty-pt-aad-16",
+      "description": "Empty plaintext (0B) with 16B AAD (exact single CMAC block)",
+      "tags": [
+        "empty",
+        "empty-pt",
+        "block-boundary",
+        "aad-16",
+        "pt-lt-16"
+      ],
+      "key_hex": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+      "aad_hex": "4ff2573f86f7fc33d8ac7c6367e1dce3",
+      "plaintext_hex": "",
+      "ciphertext_hex": "12576b894252625bd7fa21cd772cf4a0"
+    },
+    {
+      "id": "empty-pt-aad-17",
+      "description": "Empty plaintext (0B) with 17B AAD (1 block + 1 byte)",
+      "tags": [
+        "empty",
+        "empty-pt",
+        "block-boundary",
+        "aad-17",
+        "pt-lt-16"
+      ],
+      "key_hex": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+      "aad_hex": "6ef392705727e681fdd8b754ed4f295250",
+      "plaintext_hex": "",
+      "ciphertext_hex": "13fbe43b9c64ba97a835c3fc2aee2453"
+    },
+    {
+      "id": "pt-1-empty-aad",
+      "description": "1B plaintext with empty AAD (0B)",
+      "tags": [
+        "empty",
+        "empty-aad",
+        "aad-convention",
+        "block-boundary",
+        "pt-lt-16"
+      ],
+      "key_hex": "d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35",
+      "aad_hex": "",
+      "plaintext_hex": "42",
+      "ciphertext_hex": "bf25e8616f2ffa10a128ae75857f960085"
+    },
+    {
+      "id": "pt-16-empty-aad",
+      "description": "16B plaintext (exact xorend threshold) with empty AAD (0B)",
+      "tags": [
+        "empty",
+        "empty-aad",
+        "aad-convention",
+        "block-boundary",
+        "pt-gte-16"
+      ],
+      "key_hex": "d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35",
+      "aad_hex": "",
+      "plaintext_hex": "89f4d135a8b35cd652d24ab045b16c67",
+      "ciphertext_hex": "cfdd72d7bdbafcef57e47c17f43b4ef84795c3fd996f42502345edc08f60fdee"
+    },
+    {
+      "id": "pt-len-1",
+      "description": "1B plaintext with 8B AAD (S2V short branch (dbl(D) xor pad(Sn)))",
+      "tags": [
+        "block-boundary",
+        "pt-boundary",
+        "pt-lt-16"
+      ],
+      "key_hex": "fffefdfcfbfaf9f8f7f6f5f4f3f2f1f0f0f1f2f3f4f5f6f7f8f9fafbfcfdfeff",
+      "aad_hex": "42df7c656ccd9b0f",
+      "plaintext_hex": "5c",
+      "ciphertext_hex": "c6cc875d02720e3a3ea82633d1603f3548"
+    },
+    {
+      "id": "pt-len-2",
+      "description": "2B plaintext with 8B AAD (S2V short branch (dbl(D) xor pad(Sn)))",
+      "tags": [
+        "block-boundary",
+        "pt-boundary",
+        "pt-lt-16"
+      ],
+      "key_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "aad_hex": "21dc3b2ca73ed80b",
+      "plaintext_hex": "3f91",
+      "ciphertext_hex": "bb082eb7b9fff615e9c4b3aeff496913c88e"
+    },
+    {
+      "id": "pt-len-7",
+      "description": "7B plaintext with 12B AAD (S2V short branch (dbl(D) xor pad(Sn)))",
+      "tags": [
+        "block-boundary",
+        "pt-boundary",
+        "pt-lt-16"
+      ],
+      "key_hex": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+      "aad_hex": "00ddfe6376eec2b97643d920",
+      "plaintext_hex": "1e900bf90f0468",
+      "ciphertext_hex": "b46397e2210a8212d51e714dfe0ec14a766bd235ea65a0"
+    },
+    {
+      "id": "pt-len-14",
+      "description": "14B plaintext with 16B AAD (S2V short branch (dbl(D) xor pad(Sn)))",
+      "tags": [
+        "block-boundary",
+        "pt-boundary",
+        "pt-lt-16"
+      ],
+      "key_hex": "d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35",
+      "aad_hex": "e7dabd26897a78eed94924c4654f8edd",
+      "plaintext_hex": "a26a1da04b01d5f630d6848b8be0",
+      "ciphertext_hex": "a7ec790bd64c42f0407b928f7787bc0d52843d6a210685a699191ad71f72"
+    },
+    {
+      "id": "pt-len-15",
+      "description": "15B plaintext with 16B AAD (S2V short branch (dbl(D) xor pad(Sn)))",
+      "tags": [
+        "block-boundary",
+        "pt-boundary",
+        "pt-lt-16"
+      ],
+      "key_hex": "4e07408562bedb8b60ce05c1decfe3ad16b72230967de01f640b7e4729b49fce",
+      "aad_hex": "c6db786958aa625cfc3deff3efe17b6c",
+      "plaintext_hex": "836bd8ef9ad1cf4415a24fbc014e5a",
+      "ciphertext_hex": "a540fd7ea60b71fa51fbac65fc83a1dfcfb01a207a6ef77ec8bf90102e3ff9"
+    },
+    {
+      "id": "pt-len-16",
+      "description": "16B plaintext with 16B AAD (S2V long branch (xorend))",
+      "tags": [
+        "block-boundary",
+        "pt-boundary",
+        "pt-gte-16"
+      ],
+      "key_hex": "4e07408562bedb8b60ce05c1decfe3ad16b72230967de01f640b7e4729b49fce",
+      "aad_hex": "a5d83f2093592158f372eef96c6bb023",
+      "plaintext_hex": "e0689fa651228c401aed4eb682c49101",
+      "ciphertext_hex": "7f043bd66b4ec781a515cf88b2d4f6feb4f4f6327331791bd7ea2ea8d1321b69"
+    },
+    {
+      "id": "pt-len-17",
+      "description": "17B plaintext with 16B AAD (S2V long branch (xorend))",
+      "tags": [
+        "block-boundary",
+        "pt-boundary",
+        "pt-gte-16"
+      ],
+      "key_hex": "4e07408562bedb8b60ce05c1decfe3ad16b72230967de01f640b7e4729b49fce",
+      "aad_hex": "84d9fa6f42893bead60625cee6c54592",
+      "plaintext_hex": "c1695ae980f296f23f998581086a64b027",
+      "ciphertext_hex": "8ab2db20567030b0e875310a71b559674eb8496ddfe770b06761f4623181723438"
+    },
+    {
+      "id": "pt-len-31",
+      "description": "31B plaintext with 15B AAD (S2V long branch (xorend))",
+      "tags": [
+        "block-boundary",
+        "pt-boundary",
+        "pt-gte-16"
+      ],
+      "key_hex": "fffefdfcfbfaf9f8f7f6f5f4f3f2f1f0f0f1f2f3f4f5f6f7f8f9fafbfcfdfeff",
+      "aad_hex": "fc6fb4ffe0488b0fb98cf12525106d",
+      "plaintext_hex": "266e19ac7f662ca590937865a0942185ca4d947facc558c35bbc834ee6f092",
+      "ciphertext_hex": "33e30b78198a2240dab7adcfe422dddc6966beb99203beb431eb6b499d7ad7377984ef7abcb3e578fac963957cd1c4"
+    },
+    {
+      "id": "pt-len-32",
+      "description": "32B plaintext with 16B AAD (S2V long branch (xorend))",
+      "tags": [
+        "block-boundary",
+        "pt-boundary",
+        "pt-gte-16"
+      ],
+      "key_hex": "fffefdfcfbfaf9f8f7f6f5f4f3f2f1f0f0f1f2f3f4f5f6f7f8f9fafbfcfdfeff",
+      "aad_hex": "dd6e71b0319891bd9cf83a12afbe98e3",
+      "plaintext_hex": "076fdce3aeb63617b5e7b3522a3ad434c24505669f7cb38ca99526aa3dcec5b3",
+      "ciphertext_hex": "db065c9c8e069c6a52a8293b2ac37d93356abb713124dfb5231653474aee498aeca867741137513625dc64f3a30babad"
+    },
+    {
+      "id": "pt-len-33",
+      "description": "33B plaintext with 17B AAD (S2V long branch (xorend))",
+      "tags": [
+        "block-boundary",
+        "pt-boundary",
+        "pt-gte-16"
+      ],
+      "key_hex": "fffefdfcfbfaf9f8f7f6f5f4f3f2f1f0f0f1f2f3f4f5f6f7f8f9fafbfcfdfeff",
+      "aad_hex": "be6d36f9fa6bd2b993b73b182c3453accb",
+      "plaintext_hex": "646c9baa65457513baa8b258a9b01f7b75b2a1e4242dd25abcd8877bc62951d023",
+      "ciphertext_hex": "13a17840bb2c8b642388055ead853a5ed8b320d8a5da2099a2cfe957ac459e4c92cf344bd512d15e84ac1fd2772dacc874"
+    },
+    {
+      "id": "pt-len-47",
+      "description": "47B plaintext with 16B AAD (S2V long branch (xorend))",
+      "tags": [
+        "block-boundary",
+        "pt-boundary",
+        "pt-gte-16"
+      ],
+      "key_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "aad_hex": "9f6cf3b62bbbc80bb6c3f02fa69aa61d",
+      "plaintext_hex": "456d5ee5b4956fa19fdc796f231eeaca7dba30fd179439154ef1229f1d1706c422753b71194b1270a5cc11fbb8f63b",
+      "ciphertext_hex": "9f4075e81589ef7b592f96a7e7bc0808a568a86c8832b5e4dc080aaa5b10ad5b350d138a450971f3dd983735abc81db346247d580ea6220475784617903f23"
+    },
+    {
+      "id": "pt-len-48",
+      "description": "48B plaintext with 16B AAD (S2V long branch (xorend))",
+      "tags": [
+        "block-boundary",
+        "pt-boundary",
+        "pt-gte-16"
+      ],
+      "key_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "aad_hex": "786bb0f3d42f725c19c90dcb0e64e328",
+      "plaintext_hex": "aa6234dac70d2921c23324044fb26a406445051db0e7f7eef4a158e51a0318b690fb805ce2da7715f1d05a2fd6e22c1d",
+      "ciphertext_hex": "11cacdc892a4bbb893914452c6fa5f266ceed091703fc8c70ff7597753939203f6c3e70a293293ca3a994303720ee7a4a2bba01154c8e566bcd4e47cccdf1062"
+    },
+    {
+      "id": "pt-len-49",
+      "description": "49B plaintext with 16B AAD (S2V long branch (xorend))",
+      "tags": [
+        "block-boundary",
+        "pt-boundary",
+        "pt-gte-16"
+      ],
+      "key_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "aad_hex": "596a75bc05ff68ee3cbdc6fc84ca1699",
+      "plaintext_hex": "8b63f19516dd3393e747ef33c51c9ff16c4d9404835e1ca10688fd01c13d4fa291d360a81838091200ca1908610b69492e",
+      "ciphertext_hex": "3e30e34208a140a715b8dbe11deba063949e9bdfe41cd5358e9a92d399a5c1fb51d6b701b2c1d1505452a58855d432ddfb8892dc50e8c5da43af0eedc5cf438a51"
+    },
+    {
+      "id": "pt-len-63",
+      "description": "63B plaintext with 32B AAD (S2V long branch (xorend))",
+      "tags": [
+        "block-boundary",
+        "pt-boundary",
+        "pt-gte-16"
+      ],
+      "key_hex": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+      "aad_hex": "3a6932f5ce0c2bea33f2c7f60740ddd69158979dfa7bcde90160b5c7d285a65d",
+      "plaintext_hex": "e860b6dcdd2e7097e808ee39469654bedbba3086380f7d7713c55cd03adadbc14180bd36c07d92c8a5554f99f4e17029cfb5e306e217d5d184670e09eed370",
+      "ciphertext_hex": "93f542656a85cf37ff134582129bc1280e9656c6cf5ce92945eb75b5707bebed07b4329f0cd43b18ae5dc4fb679b39286fdf2282c4dc0e7f2773342a0d2a777c852b4adfd37cc6c011c9bb7a18eb32"
+    },
+    {
+      "id": "pt-len-64",
+      "description": "64B plaintext with 32B AAD (S2V long branch (xorend))",
+      "tags": [
+        "block-boundary",
+        "pt-boundary",
+        "pt-gte-16"
+      ],
+      "key_hex": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+      "aad_hex": "1b68f7ba1fdc315816860cc18dee286799500684c9c226a6f349102309bbf149",
+      "plaintext_hex": "c96173930cfe6a25cd7c250ecc38a10fd3b2a19f0bb69638e1ecf934e1e48cd540a85dc23a9feccf544f0cbe4308357d6230d8b52ec261055033dd8483f57032",
+      "ciphertext_hex": "7948d8f7e7a33c88fc84a6719a32a44595d397df0e03b20876b2bbf15619bac33305a811daf4d9fdaaccb48799b56d6b516e18be7c1dbddc84e9dace7368dc6ea9b2eb8fe47f8f0d146d6a59bd8f43ee"
+    },
+    {
+      "id": "pt-len-65",
+      "description": "65B plaintext with 32B AAD (S2V long branch (xorend))",
+      "tags": [
+        "block-boundary",
+        "pt-boundary",
+        "pt-gte-16"
+      ],
+      "key_hex": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+      "aad_hex": "f4679d856c4477d84b6951aae142a8ed80af33646eb1e85d49196a590eafef3b",
+      "plaintext_hex": "2e6630d6f36ad0726276d8ea64c6e43a3e689db43bc6c5e07da96d631b45b942ead98294f377494832a54032bc8506abe296a1eae4adb528f25e22dac06eaf5f3f",
+      "ciphertext_hex": "064e8eb080254de567f6c8abb1215a7f7a3be3b04fd3e74f24646e02a448989c676d8c39390bd6d9c74ac7086406c31b4f67587482bab1aa066d4bed94f6e4be534088a3019333de8d85ca43640f983af2"
+    },
+    {
+      "id": "pt-len-1024",
+      "description": "1024B plaintext with 32B AAD (S2V long branch (xorend))",
+      "tags": [
+        "block-boundary",
+        "pt-boundary",
+        "pt-gte-16"
+      ],
+      "key_hex": "ef2d127de37b942baad06145e54b0c619a1f22327b2ebbcfbec78f5564afe39d",
+      "aad_hex": "d56658cabd946d6a6e1d9a9d6bec5d5c88a7a27d5d080312bb30cfbdd591b82f",
+      "plaintext_hex": "0f67f59922bacac0470213ddee68118b36600cad087f2eaf8f80c887c07bee56ebf162600995374fc3bf03150b6c43ff4f139a59287801fc260af157ad48af985f9f1cd60c92e53227ecbc58f025e040b868b413d5fab7431c4a9e599217734a16d67bd16ad0a8e15376a49b97c8d3c2ba5113c64aa32eb7e67aa9c3348b5ba6b4f9eee475b855dce778c5a5768970652dcfdb3ccc7952ec2ae629357cc56dc911a879dfd5c6cfffa5c8306510ca3f5420a881f11d46331998bc5e21bfc231bafe0bb1c717209284a6af123a14597fed6e782bcfc88ba4a27e8f8b31db16f0208e1db114c41ec10c5f326e1d5b2ace0cf741f47f4e5497a06e81d2f0590578f66f82178b87f6e18618022bfcbf1ffbbd00a61a3c8e8602af8672363a90d6e4f242becca94a2cbc75d022898213adf75cdb305cd31c098a4182abb8ab964e5d2cddd578a80acc9d2cbc77aac962c8861648b3a2888c8d72490520f5dbe219164f3f544493d16caaba474c36be487d4bfc7dbf29b0c02f5b62a6206edb4a8aefc9a77419719338a0b7dfc740ce84eb5b3897be4ad47bb652c50c22622044112b524e2daf90a9d978079840212931bcbe4dfc329aa74902e3dab07b3347bb46b6abc12f058bf9612aa2dfc2163b68f21b96408d18824602f94ed404481240ecb6edf76a5d93e2aa54210c96e1bc024001ab0a43edc069d9fa6ef487e20f499bf807416c407950bbbd9f628d7a9f92aec7a136e68b895fb0ca2a1623f0a84f6f783a1c39eb12e310265ff89b3a8bf986742fae36884533b1c1447bef32594062c146835342b232bac9b8998bb9759e0e47542c34319b4a7329964fd1e7a571c83dd47590ab6b7d9f706d7ff165185acfd3c58fb6aa80a90bf06de687ecd0d8146e92dcaa4a050a6d7d53f08beb8059777061862ca68626049efcc2c9f1a958a8f2a4156956dfdba5c833af28ef0121e20bd319afeb022fc84664a781a6dec91a55378c3789f0f320e7d1032dbd9bb9e166c2219b3c12d2e5b284a0f59357b90d79d56013b86207edbe6e4dfe94cc76c8f85de9b7e0821859b12702a5f5db8770cf6111cf326851877aa9e870da7be1e5d56c10e38ab00be5116304c7d2423c3896fc95057e0800f129c7fff3957ddcbea3c52e954bd0844e032e00543a0b382ed64bedee701e8738b14797a2bf6458b03999db4714fc057666d25fb5d0ec2795131c82a9242f481207cd663f237cb7e1605eff8d3315ca5ecc61194f3086e309ca77bb986039091afb4235bc4ea8fba32ca913a11cde805c66a6f0bd4e2bebb30027c6568d2ff703fb0bf8629ac3dae14773ef057cafb65f963256c1f19203dc8df554f7bef5335c7d3b633878b39d2c01f0133ec76e91e3a49628a9f845da6140f205286dc19e5ac8a5c1f7c841fa8bce05ec07ef30a52a52252264f19acf1c3bbd",
+      "ciphertext_hex": "cb9ca4c97a4f3df69cc625bc62914006c3cb11fbf187ca1c54ea6cc4ddc2be8ead7d429e53dc7ff11177d85f15afc403768ceb2e7d4dd9c1edc585829d018413ba91e004e3c949c7b93c73d3ef436a8db27110b19ff85c0a60da012d9a338e7e179c7f6d5f343bce07fda029172b984fae6c0a64583b0c8feb39afccca9e9558f5beb766b03922ba8986376bd1bbb05d73df4ed93f157a2d5ab29697b767d83a0087ac4b7bfc585489ebd214f925bff567cb2e7193c97af72c1185a47e51ca0df801e6efc15c6da62d0a1c4c916dd949908c12689caf4726ca99e4f4f87462b4c0a67ec2429f53490cf3d393e632639a00b733d40c41379e9fc0044eabb76b98d32597f687e1cd2dc5d905d44c65993e9917ca2d08be8ab2b92654cf59d5a28175e40b28b7069c8c104f2a546bbb45a94551d12950b9a7c21ba75de4579e890b5a311779b1e92275148c582fd0be23b4fa2e5b19506f51528ee5680e9f7be2c05e412090437bc9b12d56dd319a892744cbee271c7ae962e832cb5adf53c59cf47f5da6087b99eb2d454233b0701629476e727eb8678254f90e4f513f213e47c9bc5dc9409cc8ee6df3d2a48b8304d340cc1b943ab7ea9bbeabbc9724ae850e608626ee48c3ad0ca2517d56210eaa23401b0e747db18ba9cdfd74a0cc22b1b1a7c70ce86a645618f247c601db64a92213b00210ebf958b4c98eec4514ef4b4c42d52bfbaa8110394154d1271c95bb724a6ac719e5c6439b086aee8b307ad56a39bd4ffe99c60819f95090c257c2140fe690fea91bb10b3dfadfe7b2d9f7846faeacb2eaae1551a4cc140d2ff1df5c227783c777f18fde096fe54677c5ca7fe992ae63c4edaa677ef5b473cfc8c77e533f1495e7c4b304de6b58e65a7b114bf489feadc1177accf33cb4c3b020005d02d17a8785f92e1d126358dcab29dd19c6fe7117a20585b65b99ff2fa114855e49ae64ef5ad1cdd4d1db6c4165c235199873ebdc005736e779dbea24a75293f68ca44eedbedf391a7c6298080d315837deeb569e99864a4b74a591125628576226275f51c26a0c8383d00688fcaf7e78ab5fef28ca12c0f509e8ea8ed4956ccf249a72073b89d4fc48d6b18814e238bf724b1aef7b39419f5fdb82dd9d0e22133ae031bceef092ba65b22120a823c7caec5d48ab056ed35b286449a64ac98db78f7d0e1dca7e0a7a9d686007c0efebe223b88ac8cb172dd80da798b593f902b247231cf9f3682d86daacc39426cfebfd3335cca15bc9bf14a6226df60fcfad96d9e1a986323f72bc603f265c0d3d9d6f0e2414fae7005e9ab4978f8562dc0bb23f4f4d91b6ed137b0e8b95f7d6ab5bf1772eebbf35d2c02f41fca3c2564f31a050c73ad557378d4f26869e050f2aed307f60710fce8f8160e85a571d1b05435ccd0ca2929b702278562c9b46e2e84a2678e9b121be924c1460e3cb16cc56c9fb99a0"
+    },
+    {
+      "id": "aad-len-1",
+      "description": "1B AAD (cmac-padded) with 20B plaintext",
+      "tags": [
+        "block-boundary",
+        "aad-boundary",
+        "cmac-padded"
+      ],
+      "key_hex": "d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35",
+      "aad_hex": "3b",
+      "plaintext_hex": "a534d1d495e7fa85d0c613921fd1e7898b36b880",
+      "ciphertext_hex": "87cb37185a4291670aa08da1df0cb9f0f64fa882e3b8948fd7237c3ec39853348f1beafc"
+    },
+    {
+      "id": "aad-len-15",
+      "description": "15B AAD (cmac-padded) with 20B plaintext",
+      "tags": [
+        "block-boundary",
+        "aad-boundary",
+        "cmac-padded"
+      ],
+      "key_hex": "d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35",
+      "aad_hex": "58c34ab93bbbcf379d97eb81401081",
+      "plaintext_hex": "c637969d5e14b981df8912989c5b2cc63cc11c02",
+      "ciphertext_hex": "22ff76df7dcc534a60adca8c69fbf40a3a41485c2d3ae4fdcbdee5ff76d72dd49a64da55"
+    },
+    {
+      "id": "aad-len-16",
+      "description": "16B AAD (cmac-complete) with 20B plaintext",
+      "tags": [
+        "block-boundary",
+        "aad-boundary",
+        "cmac-complete"
+      ],
+      "key_hex": "d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35",
+      "aad_hex": "79c28ff6ea6bd585b8e320b6cabe74c4",
+      "plaintext_hex": "e73653d28fc4a333fafdd9af16f5d97734c98d1b",
+      "ciphertext_hex": "2f46390718816ab7c9e5449cd9fcb800a8530c75a54b7448fa0ba93b3070ed84109b239a"
+    },
+    {
+      "id": "aad-len-17",
+      "description": "17B AAD (cmac-padded) with 20B plaintext",
+      "tags": [
+        "block-boundary",
+        "aad-boundary",
+        "cmac-padded"
+      ],
+      "key_hex": "d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35",
+      "aad_hex": "9ec5ccb315ff6fd217e9dd52624031f1cc",
+      "plaintext_hex": "083939edfc5ce5b3a71284c47a5959fd2d36b8fb",
+      "ciphertext_hex": "39d40d00ac589d9d555b65cfc7ccbd7a86aef244c05f055d80109b33f7672028ddf7e8bb"
+    },
+    {
+      "id": "aad-len-31",
+      "description": "31B AAD (cmac-padded) with 20B plaintext",
+      "tags": [
+        "block-boundary",
+        "aad-boundary",
+        "cmac-padded"
+      ],
+      "key_hex": "4e07408562bedb8b60ce05c1decfe3ad16b72230967de01f640b7e4729b49fce",
+      "aad_hex": "bfc409fcc42f7560329d1665e8eec440c4afc507f45fce167d323644456e90",
+      "plaintext_hex": "2938fca22d8cff0182664ff3f0f7ac4c253e29e2",
+      "ciphertext_hex": "4b86731b4ef2337641c55326976a3c10598b08d544204b96937d611b0725d68ee0c6be46"
+    },
+    {
+      "id": "aad-len-32",
+      "description": "32B AAD (cmac-complete) with 20B plaintext",
+      "tags": [
+        "block-boundary",
+        "aad-boundary",
+        "cmac-complete"
+      ],
+      "key_hex": "4e07408562bedb8b60ce05c1decfe3ad16b72230967de01f640b7e4729b49fce",
+      "aad_hex": "dcc74eb50fdc36643dd2176f6b640f0f735861854f0eafc0687f9795be8904ac",
+      "plaintext_hex": "4a3bbbebe67fbc058d294ef9737d670392c98d60",
+      "ciphertext_hex": "31fcc94f9c86ad6e4942389c0b18a18cdf1a9e51be13c31e60e7f7bb87193474df65de8f"
+    },
+    {
+      "id": "aad-len-33",
+      "description": "33B AAD (cmac-padded) with 20B plaintext",
+      "tags": [
+        "block-boundary",
+        "aad-boundary",
+        "cmac-padded"
+      ],
+      "key_hex": "4e07408562bedb8b60ce05c1decfe3ad16b72230967de01f640b7e4729b49fce",
+      "aad_hex": "fdc68bfade0c2cd618a6dc58e1cafabe7b50f09c7cb7448f9a56327165b753b8c4",
+      "plaintext_hex": "6b3a7ea437afa6b7a85d85cef9d392b29ac11c79",
+      "ciphertext_hex": "cfb532b396119cc03be56f703fb755830980aeb7eb51435b96b15342f53bdafe125678c1"
+    },
+    {
+      "id": "aad-len-48",
+      "description": "48B AAD (cmac-complete) with 20B plaintext",
+      "tags": [
+        "block-boundary",
+        "aad-boundary",
+        "cmac-complete"
+      ],
+      "key_hex": "ef2d127de37b942baad06145e54b0c619a1f22327b2ebbcfbec78f5564afe39d",
+      "aad_hex": "12c9e1c5ad946a56454981338d667a3462afc57cdbc48a742006480b62a34dca7664c7aaefeadd1bea23f439f9aba1ae",
+      "plaintext_hex": "8c3d3de1c83b1ce00757782a512dd787771b2052",
+      "ciphertext_hex": "a1625c5cd4a815154ca2feb227d39313f84aab6319c735a9e42cada3fc4c96b434a9cf91"
+    },
+    {
+      "id": "aad-len-64",
+      "description": "64B AAD (cmac-complete) with 20B plaintext",
+      "tags": [
+        "block-boundary",
+        "aad-boundary",
+        "cmac-complete"
+      ],
+      "key_hex": "ef2d127de37b942baad06145e54b0c619a1f22327b2ebbcfbec78f5564afe39d",
+      "aad_hex": "33c8248a7c4470e4603d4a0407c88f856aa75465e87d613bd22fedefb99d1ade774c275e1508a31c1b39b71e4e42e4fac81fae2174e98cbfa790eae2b457bd47",
+      "plaintext_hex": "ad3cf8ae19eb06522223b31ddb8322367f13b14b",
+      "ciphertext_hex": "45b37d769e73b708338e7228a94142c6ca705fc329079513ceedbeb7a1fbf74e518ac7e0"
+    },
+    {
+      "id": "aad-len-65",
+      "description": "65B AAD (cmac-padded) with 14B plaintext",
+      "tags": [
+        "block-boundary",
+        "aad-boundary",
+        "cmac-padded"
+      ],
+      "key_hex": "ef2d127de37b942baad06145e54b0c619a1f22327b2ebbcfbec78f5564afe39d",
+      "aad_hex": "50cb63c3b7b733e06f724b0e844244cadd50f0e7532c00edc7624c3e427a8ebda71ffac0cd4d38c6bea6e18fdba8fd9a29690fe2f496cfe813bda89614fec142b8",
+      "plaintext_hex": "ce3fbfe7d21845562d6cb2175809",
+      "ciphertext_hex": "689cb2bba132e19a5b8923b0282f0fc5c73fcd3ef901458b5bc1a057cbe0"
+    },
+    {
+      "id": "aad-sensitivity-empty",
+      "description": "AAD sensitivity pair (empty AAD) with 32B plaintext",
+      "tags": [
+        "aad-sensitivity",
+        "empty-aad",
+        "aad-convention"
+      ],
+      "key_hex": "2b7e151628aed2a6abf7158809cf4f3c2b7e151628aed2a6abf7158809cf4f3c",
+      "aad_hex": "",
+      "plaintext_hex": "73616d652d706c61696e746578742d646966666572656e742d6161642d303132",
+      "ciphertext_hex": "72b694258458c7c08ed5e547a4b65e78eff497669e34290fc2b00b4960bc2a57afbfe95a3e42c88e476546025ca761aa"
+    },
+    {
+      "id": "aad-sensitivity-single-zero",
+      "description": "AAD sensitivity pair (1-byte 0x00 AAD) with identical key and 32B plaintext",
+      "tags": [
+        "aad-sensitivity",
+        "aad-boundary"
+      ],
+      "key_hex": "2b7e151628aed2a6abf7158809cf4f3c2b7e151628aed2a6abf7158809cf4f3c",
+      "aad_hex": "00",
+      "plaintext_hex": "73616d652d706c61696e746578742d646966666572656e742d6161642d303132",
+      "ciphertext_hex": "ab4c7e744775d6764a8bc9ecf7f35c25096e3b8a5eea235369f5132871cb6af7b5d41370a844750b0187ac5564bd93b0"
+    },
+    {
+      "id": "q-mask-v8-set-v12-clear",
+      "description": "Multi-block (48B) vector with V[8] & 0x80 set and V[12] & 0x80 clear (bit 63 masked in CTR IV Q)",
+      "tags": [
+        "q-mask",
+        "q-mask-v8-only",
+        "multi-block",
+        "pt-gte-16"
+      ],
+      "key_hex": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+      "aad_hex": "716d61736b2d76383d312d7631323d30",
+      "plaintext_hex": "d07e9a8d0cdc76f7a857edd15c07236f769ccf684e20e1d270e9b708d93e01bde8553cf8cb15dfb8950c39ee33629cb2",
+      "ciphertext_hex": "f49551ef45157c8cbd3eb5995978374ac99cb9beaf192e56a545aef8820bc349524edcbdcabcd3b3e5d229c3c4c5fcb215ba88586870c8a6bbfdb87b48c85754"
+    },
+    {
+      "id": "q-mask-v8-clear-v12-set",
+      "description": "Multi-block (48B) vector with V[8] & 0x80 clear and V[12] & 0x80 set (bit 31 masked in CTR IV Q)",
+      "tags": [
+        "q-mask",
+        "q-mask-v12-only",
+        "multi-block",
+        "pt-gte-16"
+      ],
+      "key_hex": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+      "aad_hex": "716d61736b2d76383d302d7631323d31",
+      "plaintext_hex": "946bd5fe57cde524056efc1598b49b9a3034cc0e0a27a7888a86381d5352c77ac551cd78d95c6b5a27d96fec2db7435a",
+      "ciphertext_hex": "9034877ace25ad3d3bf5ea67c92276470a81b2fba651af499284b9285a5537b6592b769848751e842a0213fef289cedd8e75b3efdbf0941a45c9234f0756fa49"
+    },
+    {
+      "id": "q-mask-both-set",
+      "description": "Multi-block (48B) vector with BOTH V[8] & 0x80 and V[12] & 0x80 set (both bits 63 & 31 masked in CTR IV Q)",
+      "tags": [
+        "q-mask",
+        "q-mask-both-set",
+        "multi-block",
+        "pt-gte-16"
+      ],
+      "key_hex": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+      "aad_hex": "716d61736b2d76383d312d7631323d31",
+      "plaintext_hex": "d112fb2a68cec2d7b8cf881b4e67e16136e0cd31b9f24cac0400b58da18cf1d90be114296ded36a54c2f03f907e0d750",
+      "ciphertext_hex": "1a22f7b768b765ebaee9aac4db2dc138fbcf1ee2f9bf73eac3692699542e2bc2e14ed2ba1483b270c81aa5b86722ed0daee9ab6ba0c10e75751b9813d799490c"
+    },
+    {
+      "id": "q-mask-both-clear",
+      "description": "Multi-block (48B) vector with BOTH V[8] & 0x80 and V[12] & 0x80 clear (CTR IV Q equals V)",
+      "tags": [
+        "q-mask",
+        "q-mask-both-clear",
+        "multi-block",
+        "pt-gte-16"
+      ],
+      "key_hex": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+      "aad_hex": "716d61736b2d76383d302d7631323d30",
+      "plaintext_hex": "483e87cec8bcfeb4715a2fe240cd9b5180663398257d941f6258dcc2520b71eab313b9304d158c6618730d5420d33b50",
+      "ciphertext_hex": "6f45fef7eed93e806c1601b0609331d9946ee50b6f4c5f63954ce5b06109176886e4772812d073e3d59ef15a8140a18a5ed9775ce7f6af2b96d3db4c805514f1"
+    },
+    {
+      "id": "ctr-counter-byte-carry",
+      "description": "Multi-block (48B) vector with V[15] == 0xff verifying big-endian CTR counter carry into byte 14",
+      "tags": [
+        "ctr-carry",
+        "multi-block",
+        "pt-gte-16"
+      ],
+      "key_hex": "d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35",
+      "aad_hex": "6374722d636f756e7465722d627974652d6361727279",
+      "plaintext_hex": "0d47a91af7bfd947ccfb5bec961ee1aa86b232a796a87f3becde5152a0d547497da36061f9a4d199738561410a84af5a",
+      "ciphertext_hex": "2a99d2af5674905d10d01ffe6acdbcff10f581907484870dc04ae00d3feddb14c8a7f5165baa91a1b89f28f92ef99933041e4fbd97707f4ac35597baa98301ed"
+    },
+    {
+      "id": "dbl-d0-msb1-aad-msb1-d1-msb1",
+      "description": "GF(2^128) dbl carry test: CMAC(K1,0^128) MSB=1 (0x87 reduction), CMAC(K1,AAD) MSB=1, D1 MSB=1 (second dbl 0x87 reduction on 10B pt)",
+      "tags": [
+        "dbl-carry",
+        "dbl-d0-msb1",
+        "dbl-aad-cmac-msb1",
+        "dbl-d1-msb1",
+        "pt-lt-16"
+      ],
+      "key_hex": "4e07408562bedb8b60ce05c1decfe3ad16b72230967de01f640b7e4729b49fce",
+      "aad_hex": "89c5c1a2d8e345b207256efbfbbaf02564fb05",
+      "plaintext_hex": "a8c404ed09335f002251",
+      "ciphertext_hex": "497c56b488a043fd9b36c8dc9f132f5bad337cfca37d1bce73b0"
+    },
+    {
+      "id": "dbl-d0-msb1-aad-msb0-d1-msb0",
+      "description": "GF(2^128) dbl carry test: CMAC(K1,0^128) MSB=1 (0x87 reduction), CMAC(K1,AAD) MSB=0, D1 MSB=0 (no second 0x87 reduction on 10B pt)",
+      "tags": [
+        "dbl-carry",
+        "dbl-d0-msb1",
+        "dbl-aad-cmac-msb0",
+        "dbl-d1-msb0",
+        "pt-lt-16"
+      ],
+      "key_hex": "4e07408562bedb8b60ce05c1decfe3ad16b72230967de01f640b7e4729b49fce",
+      "aad_hex": "9946fea4bdf7821881ba936b3bc0b26fc05aa8",
+      "plaintext_hex": "b8473beb6c2798aaa4ce",
+      "ciphertext_hex": "dc6b1be74869fa41b786663b3199689d13aba201916a7e7c5ea2"
+    },
+    {
+      "id": "dbl-d0-msb0-aad-msb1-d1-msb1",
+      "description": "GF(2^128) dbl carry test: CMAC(K1,0^128) MSB=0 (no 0x87 reduction), CMAC(K1,AAD) MSB=1, D1 MSB=1 (second dbl 0x87 reduction on 11B pt)",
+      "tags": [
+        "dbl-carry",
+        "dbl-d0-msb0",
+        "dbl-aad-cmac-msb1",
+        "dbl-d1-msb1",
+        "pt-lt-16"
+      ],
+      "key_hex": "fffefdfcfbfaf9f8f7f6f5f4f3f2f1f0f0f1f2f3f4f5f6f7f8f9fafbfcfdfeff",
+      "aad_hex": "2885b396985e108a01316fefc1e0ab91518ad2",
+      "plaintext_hex": "098476d9498e0a382445a4",
+      "ciphertext_hex": "44ee79f0faa62f64eb98426a5f5c4dd54a5ea4e438f2a307ac93e7"
+    },
+    {
+      "id": "dbl-d0-msb0-aad-msb0-d1-msb0",
+      "description": "GF(2^128) dbl carry test: CMAC(K1,0^128) MSB=0 (no 0x87 reduction), CMAC(K1,AAD) MSB=0, D1 MSB=0 (no second 0x87 reduction on 11B pt)",
+      "tags": [
+        "dbl-carry",
+        "dbl-d0-msb0",
+        "dbl-aad-cmac-msb0",
+        "dbl-d1-msb0",
+        "pt-lt-16"
+      ],
+      "key_hex": "fffefdfcfbfaf9f8f7f6f5f4f3f2f1f0f0f1f2f3f4f5f6f7f8f9fafbfcfdfeff",
+      "aad_hex": "90a80a3de9fc365bedd0032145e42410ef04bd",
+      "plaintext_hex": "b1a9cf72382c2ce9c8a4c8",
+      "ciphertext_hex": "f52ea75b9964ff882e788d0a797124b195f41cde7dbf116ce00467"
+    },
+    {
+      "id": "binary-all-bytes-pt-256",
+      "description": "256B plaintext containing full 0x00..0xff byte range with 32B binary AAD",
+      "tags": [
+        "binary",
+        "full-byte-range",
+        "pt-boundary",
+        "pt-gte-16"
+      ],
+      "key_hex": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+      "aad_hex": "fffefdfcfbfaf9f8f7f6f5f4f3f2f1f0efeeedecebeae9e8e7e6e5e4e3e2e1e0",
+      "plaintext_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff",
+      "ciphertext_hex": "2ac74886261a99934dd63e75cee12f1c3ac3f6742d86aac112a14b60ddccffdbdf5332d623c908961b71151291134fa1b05a759dfc4bbef6f3ca2fcc7d9b61e87f0c490135b16c30effef31f2b0fe03d8e5aac79b10e7966e1cd1eb4bd4762f1ca60236c0af7b706e09861170d258aeac8a1433bba3df99cdd1509d0d1c6b99ec527a1af3473c0452b1714fec05e407b91bcfe8ca79ce9a428d743c35590daebbb993b8ceca650aea5f86e0a1707a6893260f5b132e494e811b5eea38289f57eee772e6ad5474498a6cd33d1f10fae13a7c6b91a8efe772de82f024608b79a6bc076b7367fcdd83cce0e350be7bab4b9ac151a89472e27666bb70386e76000e8dded8e04c2aa055b8560828758ecfdb3"
+    },
+    {
+      "id": "binary-all-bytes-aad-256",
+      "description": "256B AAD containing full 0x00..0xff byte range with 32B binary plaintext",
+      "tags": [
+        "binary",
+        "full-byte-range",
+        "aad-boundary",
+        "pt-gte-16"
+      ],
+      "key_hex": "d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35",
+      "aad_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff",
+      "plaintext_hex": "fffefdfcfbfaf9f8f7f6f5f4f3f2f1f0efeeedecebeae9e8e7e6e5e4e3e2e1e0",
+      "ciphertext_hex": "ee87e290f24665f9cf03a47df3c7da9ac4f84eaa6aba6435e60004c4b4e5aeaed66dbcc0b2424e5efafd1343f9e0ab40"
+    },
+    {
+      "id": "binary-nul-pad-invalid-utf8",
+      "description": "Embedded NULs (0x00), CMAC pad bytes (0x80), GF poly (0x87), and invalid UTF-8 byte sequences",
+      "tags": [
+        "binary",
+        "invalid-utf8",
+        "pt-gte-16"
+      ],
+      "key_hex": "4e07408562bedb8b60ce05c1decfe3ad16b72230967de01f640b7e4729b49fce",
+      "aad_hex": "008087fffe00c0afeda0800080000087",
+      "plaintext_hex": "0000800087fffffec0afeda080f49080800000008080808787ff00fe00800000",
+      "ciphertext_hex": "3ea9b52b59999d107c2c328b85a9d77525c81099dfeb9fe1a8cc95d101131d3e4ca6d06440b37ee0caa0bc6de76443de"
+    },
+    {
+      "id": "json-doc-nested-unicode",
+      "description": "Realistic nested UTF-8 JSON document with accents, CJK, emoji, and escaped quotes",
+      "tags": [
+        "utf8",
+        "json-document",
+        "pt-gte-16"
+      ],
+      "key_hex": "ef2d127de37b942baad06145e54b0c619a1f22327b2ebbcfbec78f5564afe39d",
+      "aad_hex": "74656e616e743a61636d652d65757c636f6c6c656374696f6e3a75736572737c6669656c643a70726f66696c657c763a31",
+      "plaintext_hex": "7b226964223a22646f635f3966386537643663222c2274656e616e74223a2261636d652d6575222c2275736572223a7b226e616d65223a2252656ec3a9204dc3bc6c6c6572222c226a70223a22e697a5e69cace8aa9ee38386e382b9e38388222c22656d6f6a69223a22f09f9490f09f9a80f09f91a9f09f8fbde2808df09f92bb227d2c2271756f7465223a2248652073616964205c2268656c6c6f5c6e776f726c645c22205c5c2070617468222c226e6573746564223a7b2274616773223a5b227631222c2270726f64225d2c2273636f7265223a34322e352c22616374697665223a747275652c2264656c65746564223a6e756c6c7d7d",
+      "ciphertext_hex": "9f2c33de7104854add034ef261861f7afd71caccee94243f0b975d804f9c7fd661a4c527a743eb91c80c3a92db4cbfac6e3f67ff50f40157fc5b5b7bd3abf158f22063c4d5a667c3e9bdd062ec1fdfbe78d35788110d8a8bc59dcde2cb33715d7e789345b6d05b923e7ab90a3b43ff033406e7f3cd3100039571130adb36af43f8940aacbf897dfc4dbebda7bc379343d9406943f625ea2e17095a84062cbb3813643a35d44c70b38c9a508d5edc6de3a080644a2d6531a9c74d4db131ba35c67ad04b599270fcac41f3ff90951b95303f1cd55aa672c6298cb07fc42b34e30b57d1e55d8dc6b5a250a2d283abe599c91bbc51a2d88809cacedea8db2e7971a9a500989cb0f9db4b47"
+    },
+    {
+      "id": "json-doc-short-lt16",
+      "description": "Short UTF-8 JSON payload (11B, S2V short branch) with UTF-8 AAD",
+      "tags": [
+        "utf8",
+        "json-document",
+        "pt-lt-16"
+      ],
+      "key_hex": "fffefdfcfbfaf9f8f7f6f5f4f3f2f1f0f0f1f2f3f4f5f6f7f8f9fafbfcfdfeff",
+      "aad_hex": "636f6c6c656374696f6e3a666c6167737c69643a3432",
+      "plaintext_hex": "7b226f6b223a747275657d",
+      "ciphertext_hex": "727dbcab39de4e2e44da380cf485d01e718a41118a36619f9490eb"
+    },
+    {
+      "id": "json-doc-escaped-utf8-aad",
+      "description": "UTF-8 JSON payload with escaped quotes/backslashes and UTF-8 emoji AAD",
+      "tags": [
+        "utf8",
+        "json-document",
+        "pt-gte-16"
+      ],
+      "key_hex": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+      "aad_hex": "6374783af09f94912d7363686cc3bc7373656c2de98db5",
+      "plaintext_hex": "7b226d7367223a2271756f74653a5c225c5c222c2273796d223a22e282ace29c93222c226e223a307d",
+      "ciphertext_hex": "dd7c88b9750be847c3e6a6666cd5990c4e2403b6e5a1b4a0f75a4895a8e81dd936e743381d716ded9e8a2dde0b50bb12adada8636b31d04b33"
+    }
+  ],
+  "large_vectors": [
+    {
+      "id": "large-pt-4096",
+      "description": "4 KiB (4096B) plaintext with 32B AAD",
+      "tags": [
+        "large",
+        "chunk-4k"
+      ],
+      "key_hex": "fffefdfcfbfaf9f8f7f6f5f4f3f2f1f0f0f1f2f3f4f5f6f7f8f9fafbfcfdfeff",
+      "aad_pattern": {
+        "type": "xorshift32",
+        "seed": 101,
+        "length": 32
+      },
+      "plaintext_pattern": {
+        "type": "xorshift32",
+        "seed": 102,
+        "length": 4096
+      },
+      "ciphertext_len": 4112,
+      "tag_hex": "e5131c287064d23eeb66010b7a1fe2db",
+      "ciphertext_head_hex": "e5131c287064d23eeb66010b7a1fe2db084b6049c09d9191ade2d881c2009b24",
+      "ciphertext_tail_hex": "f5af7b283a5980310bf658c2327661a4e13a441e92d98cb6c880e45608ab813c",
+      "ciphertext_sha256": "efbfae35bea3b39a605b958a08118ace38672cae1982450e60ca79d0841b2f5a"
+    },
+    {
+      "id": "large-pt-65535",
+      "description": "64 KiB - 1 (65535B) plaintext chunk boundary with 24B AAD",
+      "tags": [
+        "large",
+        "chunk-64k-minus-1"
+      ],
+      "key_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "aad_pattern": {
+        "type": "xorshift32",
+        "seed": 201,
+        "length": 24
+      },
+      "plaintext_pattern": {
+        "type": "xorshift32",
+        "seed": 202,
+        "length": 65535
+      },
+      "ciphertext_len": 65551,
+      "tag_hex": "190e6ff7cacd36cba637db2bef9b2f4d",
+      "ciphertext_head_hex": "190e6ff7cacd36cba637db2bef9b2f4d5ee9e11b4ee4e84b1470825a84939749",
+      "ciphertext_tail_hex": "2a9df59dc8db85330c72607b5d2d338e9134e9e6f8c536e84242f9681f12bb49",
+      "ciphertext_sha256": "edbc4b26b1b4b164e244cf573deac6c81271d772f35205f422c98f467e37b23f"
+    },
+    {
+      "id": "large-pt-65536",
+      "description": "Exact 64 KiB (65536B) plaintext chunk boundary with empty AAD (0B)",
+      "tags": [
+        "large",
+        "chunk-64k",
+        "empty-aad"
+      ],
+      "key_hex": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+      "aad_pattern": {
+        "type": "xorshift32",
+        "seed": 301,
+        "length": 0
+      },
+      "plaintext_pattern": {
+        "type": "xorshift32",
+        "seed": 302,
+        "length": 65536
+      },
+      "ciphertext_len": 65552,
+      "tag_hex": "fb1d12302cde259609e2d8371949789a",
+      "ciphertext_head_hex": "fb1d12302cde259609e2d8371949789a72ea7d0fad4c13457245932f08ce66b0",
+      "ciphertext_tail_hex": "b93dbbbabaa5f3757146e3350fad3acbfab280b38e8749b2c34278bad3304deb",
+      "ciphertext_sha256": "5756a628623f1e24be18cd989e1e8c436e919180c3cc855bd438d9a7c7dd7062"
+    },
+    {
+      "id": "large-pt-65537",
+      "description": "64 KiB + 1 (65537B) plaintext chunk boundary with 17B AAD",
+      "tags": [
+        "large",
+        "chunk-64k-plus-1"
+      ],
+      "key_hex": "d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35",
+      "aad_pattern": {
+        "type": "xorshift32",
+        "seed": 401,
+        "length": 17
+      },
+      "plaintext_pattern": {
+        "type": "xorshift32",
+        "seed": 402,
+        "length": 65537
+      },
+      "ciphertext_len": 65553,
+      "tag_hex": "8bad1ff15989ab09d273aa49db53a798",
+      "ciphertext_head_hex": "8bad1ff15989ab09d273aa49db53a798eb83784ed5ac8bc0405c56c1b94231bb",
+      "ciphertext_tail_hex": "38516d2d4085eb9535bdb6db8428ecb6ccac12e1e1a0fac96c80c10b4f285d9c",
+      "ciphertext_sha256": "474c10f7cd73979c6b7fe94b633e1c06f5b8ac6ab0808c1d8a101773b4bc77aa"
+    },
+    {
+      "id": "large-pt-131089",
+      "description": "128 KiB + 17 (131089B) multi-chunk plaintext with 65B AAD",
+      "tags": [
+        "large",
+        "chunk-128k-plus-17"
+      ],
+      "key_hex": "4e07408562bedb8b60ce05c1decfe3ad16b72230967de01f640b7e4729b49fce",
+      "aad_pattern": {
+        "type": "xorshift32",
+        "seed": 501,
+        "length": 65
+      },
+      "plaintext_pattern": {
+        "type": "xorshift32",
+        "seed": 502,
+        "length": 131089
+      },
+      "ciphertext_len": 131105,
+      "tag_hex": "496107a224f6f1a42845344a99f7645d",
+      "ciphertext_head_hex": "496107a224f6f1a42845344a99f7645d1c93e414ef19ad306745741920d11a86",
+      "ciphertext_tail_hex": "5d3670fc0dbf19fe690f32fe8a5428711cb5deac8d7d17a210ef11e3efd026f8",
+      "ciphertext_sha256": "cf4c57c30f4a665ce50e97055ce3d36fd4c421c5a3028413015db24fd3403075"
+    },
+    {
+      "id": "large-aad-4096",
+      "description": "Large 4 KiB (4096B) AAD with 64B plaintext",
+      "tags": [
+        "large",
+        "large-aad",
+        "aad-4k"
+      ],
+      "key_hex": "fffefdfcfbfaf9f8f7f6f5f4f3f2f1f0f0f1f2f3f4f5f6f7f8f9fafbfcfdfeff",
+      "aad_pattern": {
+        "type": "xorshift32",
+        "seed": 601,
+        "length": 4096
+      },
+      "plaintext_pattern": {
+        "type": "xorshift32",
+        "seed": 602,
+        "length": 64
+      },
+      "ciphertext_len": 80,
+      "tag_hex": "01074104610ce69a64a5674c5a70d682",
+      "ciphertext_head_hex": "01074104610ce69a64a5674c5a70d682c7ff86ea46516ddf3e31ec0edeacb8b7",
+      "ciphertext_tail_hex": "0ff9bdf33033bddbf75ede79f5df3ae18f6895322cf59fb3c8546e505421d60e",
+      "ciphertext_sha256": "ea16e5643a40594218bc587fbc73cabaf6f356a9cf62c263107006e956cac898"
+    },
+    {
+      "id": "large-aad-65537",
+      "description": "Large 64 KiB + 1 (65537B) AAD with 64B plaintext",
+      "tags": [
+        "large",
+        "large-aad",
+        "aad-64k-plus-1"
+      ],
+      "key_hex": "2b7e151628aed2a6abf7158809cf4f3c2b7e151628aed2a6abf7158809cf4f3c",
+      "aad_pattern": {
+        "type": "xorshift32",
+        "seed": 701,
+        "length": 65537
+      },
+      "plaintext_pattern": {
+        "type": "xorshift32",
+        "seed": 702,
+        "length": 64
+      },
+      "ciphertext_len": 80,
+      "tag_hex": "d8603db0dea212e45c3498004b93f435",
+      "ciphertext_head_hex": "d8603db0dea212e45c3498004b93f43575de325d3bf6d923e6122725776d96a7",
+      "ciphertext_tail_hex": "0756c6a5ac47f8666402cb5d9ea4f059f2d0eca71639e608689893111cba0494",
+      "ciphertext_sha256": "6ed175fadacf06fa749831b758c8914f7e4c08c6cfd12c521b98ca7dad361302"
+    },
+    {
+      "id": "large-aad-65537-pt-65537",
+      "description": "Both AAD (65537B) and plaintext (65537B) crossing 64 KiB chunk boundary",
+      "tags": [
+        "large",
+        "large-aad",
+        "aad-64k-plus-1",
+        "chunk-64k-plus-1"
+      ],
+      "key_hex": "ef2d127de37b942baad06145e54b0c619a1f22327b2ebbcfbec78f5564afe39d",
+      "aad_pattern": {
+        "type": "xorshift32",
+        "seed": 801,
+        "length": 65537
+      },
+      "plaintext_pattern": {
+        "type": "xorshift32",
+        "seed": 802,
+        "length": 65537
+      },
+      "ciphertext_len": 65553,
+      "tag_hex": "fc7b603035f13d89e59404e3340c9fd1",
+      "ciphertext_head_hex": "fc7b603035f13d89e59404e3340c9fd1644a1f4e513d636422efc17541294b11",
+      "ciphertext_tail_hex": "54fe0fd8afe94259d5e2390806a2a33d16dfa24f75687ae58c689c9d79b27136",
+      "ciphertext_sha256": "19c7b64d8128d960a779e85d8e09c8499b3ceedef41acac83d6b975d44e3831b"
+    }
+  ]
+}
