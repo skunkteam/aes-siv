@@ -15,7 +15,7 @@ The repository builds the Rust library crate `aes_siv_wasm` (`[Cargo.toml:lib]`,
 - `[src/lib.rs:Algorithm]` / `[src/lib.rs:Cipher]`: Fixed to `aes_siv::siv::Aes128Siv` (AES-CMAC-SIV with a 128-bit underlying key), requiring a 256-bit key in `Cipher::new`.
 - `[src/lib.rs:Cipher::new]`, `[src/lib.rs:Cipher::encrypt]`, `[src/lib.rs:Cipher::decrypt]`: Cryptographic and validation failures never return underlying Rust error details; they are mapped to `JsError` messages `"invalid key length"`, `"error while encrypting"`, and `"error while decrypting"`, and `aad` is always passed as a single-element array `[aad]`.
 - `[src/lib.rs:Cipher]` / `[justfile:build]`: JavaScript consumers should call the `wasm-bindgen`-generated `free` method before discarding a `Cipher` instance to avoid leaking WASM memory (Node.js builds also enable `--weak-refs` in `[justfile:build]` as fallback cleanup).
-- `[Cargo.toml:dependencies]`: External `aes-siv` (`0.7.0`) is compiled with `default-features = false` and `features = ["alloc"]`, `wasm-bindgen` (`0.2.100`) enforces `features = ["strict-macro"]`, and `console_error_panic_hook` (`0.1.7`) is optional and disabled by default.
+- `[Cargo.toml:dependencies]`: External `aes-siv` (`0.8.0`) is compiled with `default-features = false` and `features = ["alloc", "zeroize"]`, `wasm-bindgen` (`0.2.130`) enforces `features = ["strict-macro"]`, and `console_error_panic_hook` (`0.1.7`) is optional and disabled by default.
 
 ## Global Side Effects
 
@@ -25,7 +25,10 @@ The repository builds the Rust library crate `aes_siv_wasm` (`[Cargo.toml:lib]`,
 
 ## System Verification
 
-- Run: `wasm-pack test --release --node` (or `just test` per `[justfile:test]`)
+- Run full suite (Rust host tests, `wasm-pack test --release --node`, `pkg/` build, and Node.js golden/security/interop/lifecycle suite): `just test` (per `[justfile:test]`)
+- Run Rust/WASM tests only: `just test-rust` (`cargo test` and `wasm-pack test --release --node`)
+- Run Node.js `pkg/` tests only: `just test-node` (builds `pkg/` and runs `node --expose-gc --test tests/js/*.test.mjs`)
+- Run backend-agnostic Node.js contract suite only (portable via `AES_SIV_MODULE` / `AES_SIV_BACKEND`): `just test-contract` (see [./tests/js/README.md](./tests/js/README.md))
 
 ## License
 
