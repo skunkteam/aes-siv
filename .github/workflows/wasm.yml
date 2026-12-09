@@ -6,6 +6,13 @@ on:
   pull_request:
     branches: ["master"]
 
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 env:
   CARGO_TERM_COLOR: always
 
@@ -15,19 +22,27 @@ jobs:
 
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v7
         with:
           node-version: 22
+          cache: npm
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: wasm32-unknown-unknown
-          components: clippy
-      - name: Install wasm-pack
-        run: curl --proto '=https' --tlsv1.2 -sSf https://wasm-bindgen.github.io/wasm-pack/installer/init.sh | sh
+          components: clippy, rustfmt
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: wasm-pack@0.15.1
       - uses: extractions/setup-just@v4
-      - name: Lint with clippy
-        run: cargo clippy --all-targets --all-features -- -D warnings
-      - name: Check optional panic hook feature on wasm32
-        run: cargo check --target wasm32-unknown-unknown --features console_error_panic_hook
-      - name: Test and build
-        run: just test
+      - name: Install Node.js devDependencies
+        run: npm ci --ignore-scripts
+      - name: Log toolchain versions
+        run: |
+          rustc --version
+          cargo --version
+          wasm-pack --version
+          node --version
+      - name: Verify
+        run: just check

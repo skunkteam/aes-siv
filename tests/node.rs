@@ -45,7 +45,10 @@ mod host_tests {
 
     #[test]
     fn host_rfc5297_a1_roundtrip_and_determinism() {
-        let mut cipher = unwrap_ok(Cipher::new(&RFC_KEY), "valid 32-byte key must succeed");
+        let mut cipher = unwrap_ok(
+            Cipher::new(RFC_KEY.to_vec()),
+            "valid 32-byte key must succeed",
+        );
 
         let ct1 = unwrap_ok(cipher.encrypt(&RFC_AD, RFC_PLAINTEXT.to_vec()), "encrypt");
         let ct2 = unwrap_ok(
@@ -66,7 +69,7 @@ mod host_tests {
 
     #[test]
     fn host_empty_and_block_boundary_roundtrips() {
-        let mut cipher = unwrap_ok(Cipher::new(&RFC_KEY), "valid key");
+        let mut cipher = unwrap_ok(Cipher::new(RFC_KEY.to_vec()), "valid key");
         let lengths = [0usize, 1, 15, 16, 17, 31, 32, 33, 64];
 
         for &aad_len in &[0usize, 15, 16, 17, 32] {
@@ -81,6 +84,21 @@ mod host_tests {
                 let dec = unwrap_ok(cipher.decrypt(&aad, ct1), "decrypt");
                 assert_eq!(dec, pt);
             }
+        }
+    }
+
+    #[test]
+    fn host_encrypt_reserves_exact_tag_capacity() {
+        let mut cipher = unwrap_ok(Cipher::new(RFC_KEY.to_vec()), "new");
+
+        for n in [17usize, 32, 64] {
+            let pt = vec![0x5au8; n];
+            assert_eq!(pt.len(), n);
+            assert_eq!(pt.capacity(), n);
+
+            let ct = unwrap_ok(cipher.encrypt(&RFC_AD, pt), "encrypt");
+            assert_eq!(ct.len(), n + aes_siv::siv::IV_SIZE);
+            assert_eq!(ct.capacity(), n + aes_siv::siv::IV_SIZE);
         }
     }
 }
@@ -125,7 +143,7 @@ mod wasm_tests {
 
     #[wasm_bindgen_test]
     fn test_rfc5297_a1_vector() -> Result<(), JsValue> {
-        let mut cipher = Cipher::new(&RFC_KEY)?;
+        let mut cipher = Cipher::new(RFC_KEY.to_vec())?;
 
         assert_eq!(
             cipher.encrypt(&RFC_AD, RFC_PLAINTEXT.to_vec())?,
@@ -148,7 +166,7 @@ mod wasm_tests {
 
     #[wasm_bindgen_test]
     fn test_empty_plaintext_and_aad_combinations() -> Result<(), JsValue> {
-        let mut cipher = Cipher::new(&RFC_KEY)?;
+        let mut cipher = Cipher::new(RFC_KEY.to_vec())?;
 
         let cases: &[(&[u8], &[u8])] = &[
             (b"", b""),
@@ -184,7 +202,7 @@ mod wasm_tests {
 
     #[wasm_bindgen_test]
     fn test_block_boundary_lengths() -> Result<(), JsValue> {
-        let mut cipher = Cipher::new(&RFC_KEY)?;
+        let mut cipher = Cipher::new(RFC_KEY.to_vec())?;
         let boundary_lengths = [15usize, 16, 17, 31, 32, 33];
 
         for &aad_len in &[0usize, 15, 16, 17, 31, 32, 33] {
@@ -205,13 +223,13 @@ mod wasm_tests {
     fn test_invalid_key_lengths() {
         for len in [0usize, 1, 15, 16, 24, 31, 33, 64] {
             let key = vec![0x42u8; len];
-            assert_eq!(get_err_msg(Cipher::new(&key)), "invalid key length");
+            assert_eq!(get_err_msg(Cipher::new(key)), "invalid key length");
         }
     }
 
     #[wasm_bindgen_test]
     fn test_short_ciphertexts_0_to_15() -> Result<(), JsValue> {
-        let mut cipher = Cipher::new(&RFC_KEY)?;
+        let mut cipher = Cipher::new(RFC_KEY.to_vec())?;
 
         for aad in [&[][..], &RFC_AD[..]] {
             for len in 0usize..=15 {
@@ -231,7 +249,7 @@ mod wasm_tests {
 
     #[wasm_bindgen_test]
     fn test_mac_tamper_and_auth_failures_with_recovery() -> Result<(), JsValue> {
-        let mut cipher = Cipher::new(&RFC_KEY)?;
+        let mut cipher = Cipher::new(RFC_KEY.to_vec())?;
 
         // Test across empty (0B), short RFC (14B), and multi-block (64B) messages
         let multi_aad = pattern_bytes(32, 0x19);
@@ -311,7 +329,7 @@ mod wasm_tests {
         swapped_k1_k2[16..].copy_from_slice(&RFC_KEY[..16]);
 
         for bad_key in [wrong_k1, wrong_k2, swapped_k1_k2] {
-            let mut wrong_cipher = Cipher::new(&bad_key)?;
+            let mut wrong_cipher = Cipher::new(bad_key.to_vec())?;
             let own_ct = wrong_cipher.encrypt(&RFC_AD, RFC_PLAINTEXT.to_vec())?;
             assert_decrypt_fails_and_recovers(
                 &mut wrong_cipher,

@@ -4,9 +4,10 @@
     "lib": ["ES2022", "ESNext.Disposable"],
     "module": "NodeNext",
     "moduleResolution": "NodeNext",
+    "types": ["node"],
     "strict": true,
     "noEmit": true,
     "skipLibCheck": true
   },
-  "include": ["./types.test.ts"]
+  "include": ["./types.test.ts", "./types.esm.test.mts"]
 }

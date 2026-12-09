@@ -1,0 +1,57 @@
+{
+  "name": "@skunkteam/aes-siv",
+  "version": "2.0.0",
+  "description": "Deterministic AES-128-SIV (RFC 5297) authenticated encryption for Node.js using Rust/WASM",
+  "license": "MIT OR Apache-2.0",
+  "author": "Paco van der Linden <pavadeli@gmail.com>",
+  "homepage": "https://github.com/skunkteam/aes-siv#readme",
+  "bugs": {
+    "url": "https://github.com/skunkteam/aes-siv/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/skunkteam/aes-siv.git"
+  },
+  "keywords": [
+    "aes-siv",
+    "aes-128-siv",
+    "siv",
+    "rfc5297",
+    "aead",
+    "deterministic-encryption",
+    "nonce-misuse-resistant",
+    "cryptography",
+    "wasm",
+    "webassembly"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "main": "./js/index.js",
+  "types": "./js/index.d.ts",
+  "engines": {
+    "node": ">=22"
+  },
+  "files": [
+    "js/index.js",
+    "js/index.d.ts",
+    "pkg/aes_siv_wasm.js",
+    "pkg/aes_siv_wasm_bg.wasm",
+    "LICENSE_APACHE",
+    "LICENSE_MIT"
+  ],
+  "exports": {
+    ".": {
+      "types": "./js/index.d.ts",
+      "default": "./js/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "prepublishOnly": "just check"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.8.0"
+  }
+}

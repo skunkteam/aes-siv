@@ -6,7 +6,11 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-const defaultModulePath = path.resolve(__dirname, '../../pkg/aes_siv_wasm.js');
+const defaultModulePath = path.resolve(__dirname, '../../js/index.js');
+const defaultPkgFiles = [
+  path.resolve(__dirname, '../../pkg/aes_siv_wasm.js'),
+  path.resolve(__dirname, '../../pkg/aes_siv_wasm_bg.wasm'),
+];
 const envModule = process.env.AES_SIV_MODULE?.trim();
 
 export const isCustomModule = Boolean(envModule);
@@ -14,23 +18,34 @@ export const modulePath = isCustomModule
   ? path.resolve(process.cwd(), envModule)
   : defaultModulePath;
 
+const hasAdjacentWasm =
+  fs.existsSync(path.join(path.dirname(modulePath), 'aes_siv_wasm_bg.wasm')) ||
+  fs.existsSync(path.resolve(path.dirname(modulePath), '../pkg/aes_siv_wasm_bg.wasm'));
+
 const explicitBackend = process.env.AES_SIV_BACKEND?.trim().toLowerCase();
 export const backend = explicitBackend
   ? explicitBackend
   : !isCustomModule
     ? 'wasm'
-    : fs.existsSync(path.join(path.dirname(modulePath), 'aes_siv_wasm_bg.wasm'))
+    : hasAdjacentWasm
       ? 'wasm'
       : 'js';
 
 export const isWasmBackend = backend === 'wasm';
 
 function ensureModuleExists() {
+  const hint = isCustomModule
+    ? `Check AES_SIV_MODULE=${process.env.AES_SIV_MODULE}.`
+    : "Run 'just build' first or set AES_SIV_MODULE to test an alternative implementation.";
   if (!fs.existsSync(modulePath)) {
-    const hint = isCustomModule
-      ? `Check AES_SIV_MODULE=${process.env.AES_SIV_MODULE}.`
-      : "Run 'just build' first or set AES_SIV_MODULE to test an alternative implementation.";
     throw new Error(`AES-SIV module not found at ${modulePath}. ${hint}`);
+  }
+  if (!isCustomModule) {
+    for (const pkgFile of defaultPkgFiles) {
+      if (!fs.existsSync(pkgFile)) {
+        throw new Error(`AES-SIV WASM artifact not found at ${pkgFile}. ${hint}`);
+      }
+    }
   }
 }
 
