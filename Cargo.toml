@@ -1,8 +1,9 @@
 [package]
 name = "aes-siv"
-version = "1.0.0"
+version = "2.0.0"
 authors = ["Paco van der Linden <pavadeli@gmail.com>"]
-edition = "2021"
+edition = "2024"
+rust-version = "1.89"
 description = "A small library that provides a very limited API for deterministic AES-SIV encryption."
 repository = "https://github.com/skunkteam/aes-siv/"
 license = "MIT OR Apache-2.0"
@@ -24,6 +25,13 @@ console_error_panic_hook = { version = "0.1.7", optional = true }
 # The actual aes-siv implementation.
 aes-siv = { version = "0.8.0", default-features = false, features = ["alloc", "zeroize"] }
 
+# `aes-siv 0.8.0` does not forward its `zeroize` feature to `aes` or `cmac`.
+# Declare them directly for Cargo feature unification so K1/K2 AES round keys
+# and CMAC state zeroize on drop; enforced by the compile-time assertion in `src/lib.rs`.
+aes = { version = "0.9", default-features = false, features = ["zeroize"] }
+cmac = { version = "0.8", default-features = false, features = ["zeroize"] }
+zeroize = { version = "1", default-features = false, features = ["alloc"] }
+
 [dev-dependencies]
 wasm-bindgen-test = "0.3.80"
 hex-literal = "1.1.0"
@@ -33,3 +41,10 @@ js-sys = "0.3.107"
 opt-level = 3
 lto = "fat"
 codegen-units = 1
+# Keep `panic` and `strip` unset: `wasm32-unknown-unknown` already defaults to
+# `panic = "abort"` (avoiding double-compilation between `wasm-pack build` and
+# `wasm-pack test --release`), and leaving `strip` unset preserves `target_features`
+# for `wasm-opt`.
+
+[package.metadata.wasm-pack.profile.release]
+wasm-opt = ["-O3", "-g"]

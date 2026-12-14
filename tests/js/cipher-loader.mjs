@@ -3,10 +3,30 @@ import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
+/**
+ * Shared RFC 5297 Appendix A.1 deterministic AEAD test vector.
+ * https://www.rfc-editor.org/rfc/rfc5297#appendix-A.1
+ */
+export const RFC_5297_A1 = Object.freeze({
+  key_hex: 'fffefdfcfbfaf9f8f7f6f5f4f3f2f1f0f0f1f2f3f4f5f6f7f8f9fafbfcfdfeff',
+  aad_hex: '101112131415161718191a1b1c1d1e1f2021222324252627',
+  plaintext_hex: '112233445566778899aabbccddee',
+  ciphertext_hex: '85632d07c6e8f37f950acd320a2ecc9340c02b9690c4dc04daef7f6afe5c',
+});
+
+export const RFC_KEY = Uint8Array.from(Buffer.from(RFC_5297_A1.key_hex, 'hex'));
+export const RFC_AAD = Uint8Array.from(Buffer.from(RFC_5297_A1.aad_hex, 'hex'));
+export const RFC_PT = Uint8Array.from(Buffer.from(RFC_5297_A1.plaintext_hex, 'hex'));
+export const RFC_CT = Uint8Array.from(Buffer.from(RFC_5297_A1.ciphertext_hex, 'hex'));
+
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-const defaultModulePath = path.resolve(__dirname, '../../pkg/aes_siv_wasm.js');
+const defaultModulePath = path.resolve(__dirname, '../../js/index.js');
+const defaultPkgFiles = [
+  path.resolve(__dirname, '../../pkg/aes_siv_wasm.js'),
+  path.resolve(__dirname, '../../pkg/aes_siv_wasm_bg.wasm'),
+];
 const envModule = process.env.AES_SIV_MODULE?.trim();
 
 export const isCustomModule = Boolean(envModule);
@@ -14,23 +34,34 @@ export const modulePath = isCustomModule
   ? path.resolve(process.cwd(), envModule)
   : defaultModulePath;
 
+const hasAdjacentWasm =
+  fs.existsSync(path.join(path.dirname(modulePath), 'aes_siv_wasm_bg.wasm')) ||
+  fs.existsSync(path.resolve(path.dirname(modulePath), '../pkg/aes_siv_wasm_bg.wasm'));
+
 const explicitBackend = process.env.AES_SIV_BACKEND?.trim().toLowerCase();
 export const backend = explicitBackend
   ? explicitBackend
   : !isCustomModule
     ? 'wasm'
-    : fs.existsSync(path.join(path.dirname(modulePath), 'aes_siv_wasm_bg.wasm'))
+    : hasAdjacentWasm
       ? 'wasm'
       : 'js';
 
 export const isWasmBackend = backend === 'wasm';
 
 function ensureModuleExists() {
+  const hint = isCustomModule
+    ? `Check AES_SIV_MODULE=${process.env.AES_SIV_MODULE}.`
+    : "Run 'just build' first or set AES_SIV_MODULE to test an alternative implementation.";
   if (!fs.existsSync(modulePath)) {
-    const hint = isCustomModule
-      ? `Check AES_SIV_MODULE=${process.env.AES_SIV_MODULE}.`
-      : "Run 'just build' first or set AES_SIV_MODULE to test an alternative implementation.";
     throw new Error(`AES-SIV module not found at ${modulePath}. ${hint}`);
+  }
+  if (!isCustomModule) {
+    for (const pkgFile of defaultPkgFiles) {
+      if (!fs.existsSync(pkgFile)) {
+        throw new Error(`AES-SIV WASM artifact not found at ${pkgFile}. ${hint}`);
+      }
+    }
   }
 }
 
@@ -86,7 +117,7 @@ export async function loadCipher() {
 
 /**
  * Backend-safe resource disposal: calls `cipher.free()` if present, else `[Symbol.dispose]()`
- * if present, else no-op (for pure JS / Option C3 implementations that rely on GC).
+ * if present, else no-op (for pure JS implementations that rely on GC).
  * @param {any} cipher
  */
 export function disposeCipher(cipher) {

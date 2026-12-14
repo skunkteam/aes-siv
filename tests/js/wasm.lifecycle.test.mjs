@@ -1,18 +1,18 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { backend, isWasmBackend, loadCipher, loadCipherCjs } from './cipher-loader.mjs';
+import {
+  backend,
+  isWasmBackend,
+  loadCipher,
+  loadCipherCjs,
+  RFC_AAD,
+  RFC_CT,
+  RFC_KEY,
+  RFC_PT,
+} from './cipher-loader.mjs';
 
-const RFC_KEY = Uint8Array.from(
-  Buffer.from('fffefdfcfbfaf9f8f7f6f5f4f3f2f1f0f0f1f2f3f4f5f6f7f8f9fafbfcfdfeff', 'hex'),
-);
-const RFC_AAD = Uint8Array.from(
-  Buffer.from('101112131415161718191a1b1c1d1e1f2021222324252627', 'hex'),
-);
-const RFC_PT = Uint8Array.from(Buffer.from('112233445566778899aabbccddee', 'hex'));
-const RFC_CT = Uint8Array.from(
-  Buffer.from('85632d07c6e8f37f950acd320a2ecc9340c02b9690c4dc04daef7f6afe5c', 'hex'),
-);
+const FREED_ERROR = { name: 'Error', message: 'Cipher instance has been freed' };
 
 function delay(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -48,8 +48,8 @@ describe(
 
       cipher.free();
 
-      assert.throws(() => cipher.encrypt(RFC_AAD, RFC_PT), Error);
-      assert.throws(() => cipher.decrypt(RFC_AAD, RFC_CT), Error);
+      assert.throws(() => cipher.encrypt(RFC_AAD, RFC_PT), FREED_ERROR);
+      assert.throws(() => cipher.decrypt(RFC_AAD, RFC_CT), FREED_ERROR);
 
       // Module remains completely healthy for new instances
       const fresh = new Cipher(RFC_KEY);
@@ -73,8 +73,61 @@ describe(
 
       cipher[Symbol.dispose]();
 
-      assert.throws(() => cipher.encrypt(RFC_AAD, RFC_PT), Error);
-      assert.throws(() => cipher.decrypt(RFC_AAD, RFC_CT), Error);
+      assert.throws(() => cipher.encrypt(RFC_AAD, RFC_PT), FREED_ERROR);
+      assert.throws(() => cipher.decrypt(RFC_AAD, RFC_CT), FREED_ERROR);
+    });
+
+    it('free() and [Symbol.dispose]() are idempotent across repeated and mixed calls', async () => {
+      const { Cipher } = await loadCipher();
+      const free = (c) => c.free();
+      const dispose = (c) => c[Symbol.dispose]();
+
+      const sequences = [
+        [free, free, free],
+        [dispose, dispose],
+        [free, dispose],
+        [dispose, free],
+      ];
+
+      for (const steps of sequences) {
+        const cipher = new Cipher(RFC_KEY);
+        assert.deepEqual(cipher.encrypt(RFC_AAD, RFC_PT), RFC_CT);
+        for (const step of steps) {
+          assert.doesNotThrow(() => step(cipher));
+        }
+        assert.throws(() => cipher.encrypt(RFC_AAD, RFC_PT), FREED_ERROR);
+        assert.throws(() => cipher.decrypt(RFC_AAD, RFC_CT), FREED_ERROR);
+      }
+
+      // Module remains healthy for subsequent instances
+      const healthy = new Cipher(RFC_KEY);
+      try {
+        assert.deepEqual(healthy.encrypt(RFC_AAD, RFC_PT), RFC_CT);
+        assert.deepEqual(healthy.decrypt(RFC_AAD, RFC_CT), RFC_PT);
+      } finally {
+        healthy.free();
+      }
+    });
+
+    it('post-free error takes precedence over invalid arguments (Precedence 1)', async () => {
+      const { Cipher } = await loadCipher();
+
+      const detachedAb = new ArrayBuffer(16);
+      const detachedView = new Uint8Array(detachedAb);
+      detachedAb.transfer();
+
+      const oversized = new Uint8Array(0);
+      Object.defineProperty(oversized, 'byteLength', { value: 0x8000_0000 });
+
+      for (const dispose of [(c) => c.free(), (c) => c[Symbol.dispose]()]) {
+        const cipher = new Cipher(RFC_KEY);
+        dispose(cipher);
+
+        assert.throws(() => cipher.encrypt('not-a-uint8array', null), FREED_ERROR);
+        assert.throws(() => cipher.encrypt(detachedView, oversized), FREED_ERROR);
+        assert.throws(() => cipher.decrypt(undefined, 42), FREED_ERROR);
+        assert.throws(() => cipher.decrypt(oversized, detachedView), FREED_ERROR);
+      }
     });
 
     it(
