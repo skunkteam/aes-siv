@@ -144,7 +144,7 @@ Release builds configure `opt-level = 3`, `lto = "fat"`, and `codegen-units = 1`
 
 - `[src/lib.rs:set_panic_hook]`: Only when optional feature `[Cargo.toml:console_error_panic_hook]` is enabled, WASM module initialization installs a global Rust panic hook once via `console_error_panic_hook::set_once()` to log panics through `console.error`.
 - `[src/lib.rs:Cipher::new]`: Wraps the owned temporary WASM `Vec<u8>` key buffer in `zeroize::Zeroizing` so the WASM copy is zeroed on drop without mutating the caller's JS buffer.
-- `[src/lib.rs:Cipher::encrypt]` / `[src/lib.rs:Cipher::decrypt]`: Mutate the owned WASM `buffer: Vec<u8>` in place using `&mut self` (reserving exact `IV_SIZE` headroom via `try_reserve_exact` before encryption) before returning the resulting buffer; caller JS buffers are never mutated.
+- `[src/lib.rs:Cipher::encrypt]` / `[src/lib.rs:Cipher::decrypt]`: Mutate the owned WASM `Vec<u8>` input buffer (`plaintext` / `ciphertext`) in place using `&mut self` (reserving exact `IV_SIZE` headroom via `try_reserve_exact` before encryption) before returning the resulting buffer; caller JS buffers are never mutated.
 - `[justfile:clean-pkg]` / `[justfile:clean]` / `[justfile:build]`: `just clean-pkg` deletes the gitignored `pkg/` directory, and `just build` depends on `clean-pkg` before regenerating `pkg/`; `just clean` deletes `pkg/` and `tmp/pack-smoke/` without removing unrelated files in `tmp/`.
 
 ## System Verification

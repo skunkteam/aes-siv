@@ -1,17 +1,9 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { loadCipher, withCipher } from './cipher-loader.mjs';
+import { loadCipher, RFC_AAD, RFC_KEY, RFC_PT, withCipher } from './cipher-loader.mjs';
 
 const { Cipher } = await loadCipher();
-
-const RFC_KEY = Uint8Array.from(
-  Buffer.from('fffefdfcfbfaf9f8f7f6f5f4f3f2f1f0f0f1f2f3f4f5f6f7f8f9fafbfcfdfeff', 'hex'),
-);
-const RFC_AAD = Uint8Array.from(
-  Buffer.from('101112131415161718191a1b1c1d1e1f2021222324252627', 'hex'),
-);
-const RFC_PT = Uint8Array.from(Buffer.from('112233445566778899aabbccddee', 'hex'));
 
 function flipBit(bytes, index, mask) {
   const copy = bytes.slice();

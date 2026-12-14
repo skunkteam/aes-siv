@@ -1,18 +1,17 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { backend, isWasmBackend, loadCipher, loadCipherCjs } from './cipher-loader.mjs';
+import {
+  backend,
+  isWasmBackend,
+  loadCipher,
+  loadCipherCjs,
+  RFC_AAD,
+  RFC_CT,
+  RFC_KEY,
+  RFC_PT,
+} from './cipher-loader.mjs';
 
-const RFC_KEY = Uint8Array.from(
-  Buffer.from('fffefdfcfbfaf9f8f7f6f5f4f3f2f1f0f0f1f2f3f4f5f6f7f8f9fafbfcfdfeff', 'hex'),
-);
-const RFC_AAD = Uint8Array.from(
-  Buffer.from('101112131415161718191a1b1c1d1e1f2021222324252627', 'hex'),
-);
-const RFC_PT = Uint8Array.from(Buffer.from('112233445566778899aabbccddee', 'hex'));
-const RFC_CT = Uint8Array.from(
-  Buffer.from('85632d07c6e8f37f950acd320a2ecc9340c02b9690c4dc04daef7f6afe5c', 'hex'),
-);
 const FREED_ERROR = { name: 'Error', message: 'Cipher instance has been freed' };
 
 function delay(ms) {
@@ -78,39 +77,27 @@ describe(
       assert.throws(() => cipher.decrypt(RFC_AAD, RFC_CT), FREED_ERROR);
     });
 
-    it('free() and [Symbol.dispose]() are idempotent across repeated and mixed calls (Bug #3)', async () => {
+    it('free() and [Symbol.dispose]() are idempotent across repeated and mixed calls', async () => {
       const { Cipher } = await loadCipher();
+      const free = (c) => c.free();
+      const dispose = (c) => c[Symbol.dispose]();
 
-      // Double / repeated free()
-      const c1 = new Cipher(RFC_KEY);
-      assert.deepEqual(c1.encrypt(RFC_AAD, RFC_PT), RFC_CT);
-      assert.doesNotThrow(() => c1.free());
-      assert.doesNotThrow(() => c1.free());
-      assert.doesNotThrow(() => c1.free());
-      assert.throws(() => c1.encrypt(RFC_AAD, RFC_PT), FREED_ERROR);
-      assert.throws(() => c1.decrypt(RFC_AAD, RFC_CT), FREED_ERROR);
+      const sequences = [
+        [free, free, free],
+        [dispose, dispose],
+        [free, dispose],
+        [dispose, free],
+      ];
 
-      // Double / repeated [Symbol.dispose]()
-      const c2 = new Cipher(RFC_KEY);
-      assert.deepEqual(c2.encrypt(RFC_AAD, RFC_PT), RFC_CT);
-      assert.doesNotThrow(() => c2[Symbol.dispose]());
-      assert.doesNotThrow(() => c2[Symbol.dispose]());
-      assert.throws(() => c2.encrypt(RFC_AAD, RFC_PT), FREED_ERROR);
-      assert.throws(() => c2.decrypt(RFC_AAD, RFC_CT), FREED_ERROR);
-
-      // Mixed free() -> [Symbol.dispose]()
-      const c3 = new Cipher(RFC_KEY);
-      assert.deepEqual(c3.encrypt(RFC_AAD, RFC_PT), RFC_CT);
-      assert.doesNotThrow(() => c3.free());
-      assert.doesNotThrow(() => c3[Symbol.dispose]());
-      assert.throws(() => c3.encrypt(RFC_AAD, RFC_PT), FREED_ERROR);
-
-      // Mixed [Symbol.dispose]() -> free()
-      const c4 = new Cipher(RFC_KEY);
-      assert.deepEqual(c4.encrypt(RFC_AAD, RFC_PT), RFC_CT);
-      assert.doesNotThrow(() => c4[Symbol.dispose]());
-      assert.doesNotThrow(() => c4.free());
-      assert.throws(() => c4.decrypt(RFC_AAD, RFC_CT), FREED_ERROR);
+      for (const steps of sequences) {
+        const cipher = new Cipher(RFC_KEY);
+        assert.deepEqual(cipher.encrypt(RFC_AAD, RFC_PT), RFC_CT);
+        for (const step of steps) {
+          assert.doesNotThrow(() => step(cipher));
+        }
+        assert.throws(() => cipher.encrypt(RFC_AAD, RFC_PT), FREED_ERROR);
+        assert.throws(() => cipher.decrypt(RFC_AAD, RFC_CT), FREED_ERROR);
+      }
 
       // Module remains healthy for subsequent instances
       const healthy = new Cipher(RFC_KEY);

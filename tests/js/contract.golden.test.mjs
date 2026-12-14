@@ -5,18 +5,11 @@ import path from 'node:path';
 import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-import { loadCipher, withCipher } from './cipher-loader.mjs';
+import { loadCipher, RFC_5297_A1, withCipher } from './cipher-loader.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const FIXTURE_PATH = path.resolve(__dirname, '../fixtures/golden-vectors.json');
-
-const RFC_5297_A1 = {
-  key_hex: 'fffefdfcfbfaf9f8f7f6f5f4f3f2f1f0f0f1f2f3f4f5f6f7f8f9fafbfcfdfeff',
-  aad_hex: '101112131415161718191a1b1c1d1e1f2021222324252627',
-  plaintext_hex: '112233445566778899aabbccddee',
-  ciphertext_hex: '85632d07c6e8f37f950acd320a2ecc9340c02b9690c4dc04daef7f6afe5c',
-};
 
 function fromHex(hex) {
   assert.equal(typeof hex, 'string', 'hex input must be a string');

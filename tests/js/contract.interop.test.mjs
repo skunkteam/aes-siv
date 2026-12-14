@@ -8,21 +8,14 @@ import {
   loadCipher,
   loadCipherCjs,
   loadCipherEsm,
+  RFC_AAD,
+  RFC_CT,
+  RFC_KEY,
+  RFC_PT,
   withCipher,
 } from './cipher-loader.mjs';
 
 const { Cipher } = await loadCipher();
-
-const RFC_KEY = Uint8Array.from(
-  Buffer.from('fffefdfcfbfaf9f8f7f6f5f4f3f2f1f0f0f1f2f3f4f5f6f7f8f9fafbfcfdfeff', 'hex'),
-);
-const RFC_AAD = Uint8Array.from(
-  Buffer.from('101112131415161718191a1b1c1d1e1f2021222324252627', 'hex'),
-);
-const RFC_PT = Uint8Array.from(Buffer.from('112233445566778899aabbccddee', 'hex'));
-const RFC_CT = Uint8Array.from(
-  Buffer.from('85632d07c6e8f37f950acd320a2ecc9340c02b9690c4dc04daef7f6afe5c', 'hex'),
-);
 
 /**
  * Allocate a naturally pooled Node.js Buffer guaranteed to have `byteOffset > 0`.
@@ -395,7 +388,7 @@ describe('AES-128-SIV JavaScript / Node.js Interop Contract', () => {
     }
   });
 
-  describe('strict runtime argument validation (Bug #1, ES2024 buffers, RangeError, PII safety)', () => {
+  describe('strict runtime argument validation (non-Uint8Array, ES2024 buffers, RangeError, PII safety)', () => {
     const callSites = [
       {
         method: 'Cipher.constructor',

@@ -45,40 +45,22 @@ impl Cipher {
     }
 
     /// Encrypt the given `plaintext` with the given associated data.
-    pub fn encrypt(
-        &mut self,
-        #[wasm_bindgen(param_description = "associated data that will not be encrypted, but \
-                                            will be covered by authenticity protection")]
-        aad: &[u8],
-        #[wasm_bindgen(js_name = "plaintext", param_description = "the plaintext to encrypt")]
-        mut buffer: Vec<u8>,
-    ) -> Result<Vec<u8>, JsError> {
-        buffer
+    pub fn encrypt(&mut self, aad: &[u8], mut plaintext: Vec<u8>) -> Result<Vec<u8>, JsError> {
+        plaintext
             .try_reserve_exact(aes_siv::siv::IV_SIZE)
             .map_err(|_| JsError::new("error while encrypting"))?;
         self.0
-            .encrypt_in_place([aad], &mut buffer)
+            .encrypt_in_place([aad], &mut plaintext)
             .map_err(|_| JsError::new("error while encrypting"))?;
-        Ok(buffer)
+        Ok(plaintext)
     }
 
     /// Decrypt the given `ciphertext` with the given associated data.
-    pub fn decrypt(
-        &mut self,
-        #[wasm_bindgen(
-            param_description = "associated data as used during encryption to ensure authenticity"
-        )]
-        aad: &[u8],
-        #[wasm_bindgen(
-            js_name = "ciphertext",
-            param_description = "the ciphertext to decrypt"
-        )]
-        mut buffer: Vec<u8>,
-    ) -> Result<Vec<u8>, JsError> {
+    pub fn decrypt(&mut self, aad: &[u8], mut ciphertext: Vec<u8>) -> Result<Vec<u8>, JsError> {
         self.0
-            .decrypt_in_place([aad], &mut buffer)
+            .decrypt_in_place([aad], &mut ciphertext)
             .map_err(|_| JsError::new("error while decrypting"))?;
-        Ok(buffer)
+        Ok(ciphertext)
     }
 }
 

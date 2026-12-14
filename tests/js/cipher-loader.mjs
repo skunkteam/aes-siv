@@ -3,6 +3,22 @@ import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
+/**
+ * Shared RFC 5297 Appendix A.1 deterministic AEAD test vector.
+ * https://www.rfc-editor.org/rfc/rfc5297#appendix-A.1
+ */
+export const RFC_5297_A1 = Object.freeze({
+  key_hex: 'fffefdfcfbfaf9f8f7f6f5f4f3f2f1f0f0f1f2f3f4f5f6f7f8f9fafbfcfdfeff',
+  aad_hex: '101112131415161718191a1b1c1d1e1f2021222324252627',
+  plaintext_hex: '112233445566778899aabbccddee',
+  ciphertext_hex: '85632d07c6e8f37f950acd320a2ecc9340c02b9690c4dc04daef7f6afe5c',
+});
+
+export const RFC_KEY = Uint8Array.from(Buffer.from(RFC_5297_A1.key_hex, 'hex'));
+export const RFC_AAD = Uint8Array.from(Buffer.from(RFC_5297_A1.aad_hex, 'hex'));
+export const RFC_PT = Uint8Array.from(Buffer.from(RFC_5297_A1.plaintext_hex, 'hex'));
+export const RFC_CT = Uint8Array.from(Buffer.from(RFC_5297_A1.ciphertext_hex, 'hex'));
+
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
@@ -101,7 +117,7 @@ export async function loadCipher() {
 
 /**
  * Backend-safe resource disposal: calls `cipher.free()` if present, else `[Symbol.dispose]()`
- * if present, else no-op (for pure JS / Option C3 implementations that rely on GC).
+ * if present, else no-op (for pure JS implementations that rely on GC).
  * @param {any} cipher
  */
 export function disposeCipher(cipher) {

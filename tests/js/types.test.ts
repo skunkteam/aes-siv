@@ -6,10 +6,22 @@ import type { Cipher as _InternalCipher } from '@skunkteam/aes-siv/pkg/aes_siv_w
 // @ts-expect-error unexported js facade subpath with sibling .d.ts must be blocked by package.json exports
 import type { Cipher as _InternalFacadeCipher } from '@skunkteam/aes-siv/js/index.js';
 
+type Equal<A, B> =
+  (<T>() => T extends A ? 1 : 2) extends <T>() => T extends B ? 1 : 2 ? true : false;
+type Expect<T extends true> = T;
+
 /**
  * Compile-time TypeScript compatibility check against `@skunkteam/aes-siv` (`js/index.d.ts`).
  * Run with: `just test-types`
  */
+export type ExactPublicSignatures = [
+  Expect<Equal<ConstructorParameters<typeof Cipher>, [key: Uint8Array]>>,
+  Expect<Equal<Cipher['encrypt'], (aad: Uint8Array, plaintext: Uint8Array) => Uint8Array>>,
+  Expect<Equal<Cipher['decrypt'], (aad: Uint8Array, ciphertext: Uint8Array) => Uint8Array>>,
+  Expect<Equal<Cipher['free'], () => void>>,
+  Expect<Equal<Cipher[typeof Symbol.dispose], () => void>>,
+];
+
 export function checkUint8ArrayApi(
   key: Uint8Array,
   aad: Uint8Array,
@@ -57,72 +69,4 @@ export function checkUsingDisposalApi(
 ): Uint8Array {
   using scoped = new Cipher(key);
   return scoped.encrypt(aad, plaintext);
-}
-
-export function checkInvalidArgumentTypes(
-  cipher: Cipher,
-  valid: Uint8Array,
-  arrayBuffer: ArrayBuffer,
-  numberArray: number[],
-  uint32Array: Uint32Array,
-): void {
-  // new Cipher(key)
-  // @ts-expect-error string key must be rejected
-  new Cipher('a'.repeat(32));
-  // @ts-expect-error ArrayBuffer key must be rejected
-  new Cipher(arrayBuffer);
-  // @ts-expect-error number[] key must be rejected
-  new Cipher(numberArray);
-  // @ts-expect-error Uint32Array key must be rejected
-  new Cipher(uint32Array);
-  // @ts-expect-error plain object key must be rejected
-  new Cipher({});
-
-  // cipher.encrypt(aad, plaintext) - invalid aad
-  // @ts-expect-error string aad must be rejected
-  cipher.encrypt('aad', valid);
-  // @ts-expect-error ArrayBuffer aad must be rejected
-  cipher.encrypt(arrayBuffer, valid);
-  // @ts-expect-error number[] aad must be rejected
-  cipher.encrypt(numberArray, valid);
-  // @ts-expect-error Uint32Array aad must be rejected
-  cipher.encrypt(uint32Array, valid);
-  // @ts-expect-error plain object aad must be rejected
-  cipher.encrypt({}, valid);
-
-  // cipher.encrypt(aad, plaintext) - invalid plaintext
-  // @ts-expect-error string plaintext must be rejected
-  cipher.encrypt(valid, 'plaintext');
-  // @ts-expect-error ArrayBuffer plaintext must be rejected
-  cipher.encrypt(valid, arrayBuffer);
-  // @ts-expect-error number[] plaintext must be rejected
-  cipher.encrypt(valid, numberArray);
-  // @ts-expect-error Uint32Array plaintext must be rejected
-  cipher.encrypt(valid, uint32Array);
-  // @ts-expect-error plain object plaintext must be rejected
-  cipher.encrypt(valid, {});
-
-  // cipher.decrypt(aad, ciphertext) - invalid aad
-  // @ts-expect-error string aad must be rejected
-  cipher.decrypt('aad', valid);
-  // @ts-expect-error ArrayBuffer aad must be rejected
-  cipher.decrypt(arrayBuffer, valid);
-  // @ts-expect-error number[] aad must be rejected
-  cipher.decrypt(numberArray, valid);
-  // @ts-expect-error Uint32Array aad must be rejected
-  cipher.decrypt(uint32Array, valid);
-  // @ts-expect-error plain object aad must be rejected
-  cipher.decrypt({}, valid);
-
-  // cipher.decrypt(aad, ciphertext) - invalid ciphertext
-  // @ts-expect-error string ciphertext must be rejected
-  cipher.decrypt(valid, 'ciphertext');
-  // @ts-expect-error ArrayBuffer ciphertext must be rejected
-  cipher.decrypt(valid, arrayBuffer);
-  // @ts-expect-error number[] ciphertext must be rejected
-  cipher.decrypt(valid, numberArray);
-  // @ts-expect-error Uint32Array ciphertext must be rejected
-  cipher.decrypt(valid, uint32Array);
-  // @ts-expect-error plain object ciphertext must be rejected
-  cipher.decrypt(valid, {});
 }
