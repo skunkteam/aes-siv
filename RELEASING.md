@@ -53,7 +53,7 @@ Releases are published to npm via [`.github/workflows/release.yml`](.github/work
 1. **`verify` (Node 22, unprivileged `contents: read`):**
    - Confirms the release event ref matches `v<version>`, strict SemVer formatting, `Cargo.toml` <-> `package.json` version parity, pre-release flag consistency, and that `HEAD` is an ancestor of `origin/master`.
    - Runs `just check` with locked Cargo and npm dependencies.
-   - Packs the exact 8-file release tarball once via `npm pack`, records its SHA-256 checksum, and uploads it as the `release-tarball` workflow artifact.
+   - Packs the verified release tarball once via `npm pack`, records its SHA-256 checksum, and uploads it as the `release-tarball` workflow artifact.
 2. **`verify-node24` (Node `^24.18.0`, unprivileged `contents: read`):**
    - Runs `just check` in parallel on the Node 24 release runtime.
 3. **`stage-publish` (Node `^24.18.0`, `environment: npm`, `permissions: { contents: read, id-token: write }`):**

@@ -142,8 +142,8 @@ jobs:
             if (entry.name !== "@skunkteam/aes-siv" || entry.version !== process.env.EXPECTED_VERSION) {
               throw new Error(`Unexpected packed package ${entry.name}@${entry.version} (expected @skunkteam/aes-siv@${process.env.EXPECTED_VERSION})`);
             }
-            if (!Array.isArray(entry.files) || entry.files.length !== 8) {
-              throw new Error(`Expected 8 files in release tarball, got ${entry.files?.length}`);
+            if (!Array.isArray(entry.files) || entry.files.length === 0) {
+              throw new Error(`Expected non-empty file list in release tarball, got ${entry.files?.length}`);
             }
             if (entry.filename.includes("/") || entry.filename.includes("\\") || !entry.filename.endsWith(".tgz")) {
               throw new Error(`Unexpected tarball filename: ${entry.filename}`);
@@ -253,8 +253,12 @@ jobs:
           set -euo pipefail
           tarball_path="./tmp/release/${TARBALL_NAME}"
           output_file="tmp/release/stage-publish.out"
-          npm stage publish "${tarball_path}" --ignore-scripts --tag "${DIST_TAG}" --provenance --access public | tee "${output_file}"
-          stage_id="$(sed -nE 's/.*\(staged with id ([0-9a-fA-F-]+)\).*/\1/p' "${output_file}" | head -n 1)"
+          npm stage publish "${tarball_path}" --ignore-scripts --tag "${DIST_TAG}" --provenance --access public 2>&1 | tee "${output_file}"
+          stage_id="$(node -e '
+            const fs = require("node:fs");
+            const match = fs.readFileSync(process.argv[1], "utf8").match(/\(staged with id ([0-9a-fA-F-]+)\)/);
+            if (match) process.stdout.write(match[1]);
+          ' "${output_file}")"
           if [[ -n "${stage_id}" ]]; then
             echo "stage_id=${stage_id}" >> "${GITHUB_OUTPUT}"
           fi

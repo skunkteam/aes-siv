@@ -17,10 +17,15 @@ env:
 
 jobs:
   build:
+    name: Verify (Node ${{ matrix.node-version }})
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
       contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        node-version: ["22", "^24.18.0"]
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -28,6 +33,6 @@ jobs:
           persist-credentials: false
       - uses: ./.github/actions/setup-toolchain
         with:
-          node-version: "22"
+          node-version: ${{ matrix.node-version }}
       - name: Verify
         run: just check
