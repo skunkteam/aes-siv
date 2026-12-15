@@ -1,0 +1,147 @@
+name: release
+
+on:
+  release:
+    types: [published]
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  verify:
+    name: Verify (Node 22)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - name: Validate release tag and version metadata
+        env:
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+          RELEASE_PRERELEASE: ${{ github.event.release.prerelease }}
+        run: |
+          set -euo pipefail
+          if [[ "${GITHUB_REF_TYPE}" != "tag" || "${GITHUB_REF_NAME}" != "${RELEASE_TAG}" ]]; then
+            echo "Expected release event ref to match tag '${RELEASE_TAG}', got '${GITHUB_REF_TYPE}:${GITHUB_REF_NAME}'" >&2
+            exit 1
+          fi
+          if [[ "${RELEASE_TAG}" != v* ]]; then
+            echo "Release tag '${RELEASE_TAG}' must start with 'v'" >&2
+            exit 1
+          fi
+          tag_version="${RELEASE_TAG#v}"
+          pkg_version="$(node -p "require('./package.json').version")"
+          if [[ "${pkg_version}" != "${tag_version}" ]]; then
+            echo "package.json version '${pkg_version}' does not match release tag '${RELEASE_TAG}'" >&2
+            exit 1
+          fi
+          if [[ "${tag_version}" == *-* && "${RELEASE_PRERELEASE}" != "true" ]]; then
+            echo "Pre-release version '${tag_version}' must be published as a GitHub pre-release" >&2
+            exit 1
+          fi
+          if [[ "${tag_version}" != *-* && "${RELEASE_PRERELEASE}" == "true" ]]; then
+            echo "Stable version '${tag_version}' must not be marked as a GitHub pre-release" >&2
+            exit 1
+          fi
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # v1
+        with:
+          toolchain: stable
+          targets: wasm32-unknown-unknown
+          components: clippy, rustfmt
+      - uses: taiki-e/install-action@062d82859d20a0f57c83c675991076a8024f2d02 # v2.91.1
+        with:
+          tool: wasm-pack@0.15.1
+      - uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4.0.0
+      - name: Install Node.js devDependencies
+        run: npm ci --ignore-scripts
+      - name: Log toolchain versions
+        run: |
+          rustc --version
+          cargo --version
+          wasm-pack --version
+          node --version
+          npm --version
+      - name: Verify
+        run: just check
+
+  stage-publish:
+    name: Stage publish to npm (Node 24)
+    needs: verify
+    runs-on: ubuntu-latest
+    environment:
+      name: npm
+      url: https://www.npmjs.com/package/@skunkteam/aes-siv
+    permissions:
+      contents: read
+      id-token: write
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # v1
+        with:
+          toolchain: stable
+          targets: wasm32-unknown-unknown
+          components: clippy, rustfmt
+      - uses: taiki-e/install-action@062d82859d20a0f57c83c675991076a8024f2d02 # v2.91.1
+        with:
+          tool: wasm-pack@0.15.1
+      - uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4.0.0
+      - name: Resolve npm dist-tag and verify npm stage support
+        id: meta
+        env:
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+          RELEASE_PRERELEASE: ${{ github.event.release.prerelease }}
+        run: |
+          set -euo pipefail
+          tag_version="${RELEASE_TAG#v}"
+          pkg_version="$(node -p "require('./package.json').version")"
+          if [[ "${GITHUB_REF_TYPE}" != "tag" || "${GITHUB_REF_NAME}" != "${RELEASE_TAG}" || "${pkg_version}" != "${tag_version}" ]]; then
+            echo "Release tag/version mismatch" >&2
+            exit 1
+          fi
+          if [[ "${tag_version}" == *-* ]]; then
+            if [[ "${RELEASE_PRERELEASE}" != "true" ]]; then
+              echo "Pre-release version '${tag_version}' requires a GitHub pre-release" >&2
+              exit 1
+            fi
+            dist_tag="next"
+          else
+            if [[ "${RELEASE_PRERELEASE}" == "true" ]]; then
+              echo "Stable version '${tag_version}' must not be marked as pre-release" >&2
+              exit 1
+            fi
+            dist_tag="latest"
+          fi
+          npm stage --help >/dev/null
+          echo "dist_tag=${dist_tag}" >> "${GITHUB_OUTPUT}"
+          echo "Resolved package version=${pkg_version}, dist-tag=${dist_tag}"
+      - name: Install Node.js devDependencies
+        run: npm ci --ignore-scripts
+      - name: Log toolchain versions
+        run: |
+          rustc --version
+          cargo --version
+          wasm-pack --version
+          node --version
+          npm --version
+      - name: Stage package on npm with provenance
+        env:
+          DIST_TAG: ${{ steps.meta.outputs.dist_tag }}
+        run: npm stage publish --tag "${DIST_TAG}" --provenance --access public

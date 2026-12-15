@@ -1,6 +1,6 @@
 {
   "name": "@skunkteam/aes-siv",
-  "version": "2.0.0",
+  "version": "2.0.0-rc.1",
   "description": "Deterministic AES-128-SIV (RFC 5297) authenticated encryption for Node.js using Rust/WASM",
   "license": "MIT OR Apache-2.0",
   "author": "Paco van der Linden <pavadeli@gmail.com>",
