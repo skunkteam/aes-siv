@@ -42,7 +42,7 @@ dependencies = [
 
 [[package]]
 name = "aes-siv"
-version = "2.0.0"
+version = "2.0.0-rc.1"
 dependencies = [
  "aes",
  "aes-siv 0.8.0",

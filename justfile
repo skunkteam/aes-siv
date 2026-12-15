@@ -9,13 +9,13 @@ test: test-rust test-node
 # Run formatting and clippy lints for both host and wasm32 targets.
 lint:
     cargo fmt --check
-    cargo clippy --all-targets --all-features -- -D warnings
-    cargo clippy --target wasm32-unknown-unknown --all-targets --all-features -- -D warnings
+    cargo clippy --locked --all-targets --all-features -- -D warnings
+    cargo clippy --locked --target wasm32-unknown-unknown --all-targets --all-features -- -D warnings
 
 # Run native Rust host tests and WASM tests in Node.js via wasm-pack.
 test-rust:
-    cargo test
-    {{just_executable()}} _wasm-pack test --release --node
+    cargo test --locked
+    {{just_executable()}} _wasm-pack test --release --node -- --locked
 
 # Run the full Node.js regression suite against the built `pkg/` artifact.
 test-node: build
@@ -42,7 +42,7 @@ check: lint test-rust test-node test-pack test-types
 
 # Build the raw WASM and JS bindings into `pkg/` via wasm-pack.
 build: clean-pkg
-    {{just_executable()}} _wasm-pack build --target nodejs --weak-refs --no-pack --no-gitignore --no-typescript
+    {{just_executable()}} _wasm-pack build --target nodejs --weak-refs --no-pack --no-gitignore --no-typescript -- --locked
 
 # Remove only generated wasm-pack outputs in `pkg/`.
 clean-pkg:

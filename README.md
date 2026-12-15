@@ -120,9 +120,9 @@ After Precedence 1 (use-after-free), Precedences 2–4 are checked left-to-right
 
 ## System Overview
 
-The repository builds the Rust library crate `aes_siv_wasm` (`[Cargo.toml:lib]`, package `aes-siv` v2.0.0, Edition 2024, MSRV Rust `1.89`, `publish = false`) into Node.js WebAssembly artifacts (`pkg/aes_siv_wasm.js`, `pkg/aes_siv_wasm_bg.wasm`) using `wasm-pack` (`[justfile:build]`: `wasm-pack build --target nodejs --weak-refs --no-pack --no-gitignore --no-typescript`, with `CARGO_ENCODED_RUSTFLAGS` path remapping via `[justfile:_wasm-pack]`).
+The repository builds the Rust library crate `aes_siv_wasm` (`[Cargo.toml:lib]`, package `aes-siv`, Edition 2024, MSRV Rust `1.89`, `publish = false`) into Node.js WebAssembly artifacts (`pkg/aes_siv_wasm.js`, `pkg/aes_siv_wasm_bg.wasm`) using `wasm-pack` (`[justfile:build]`: `wasm-pack build --target nodejs --weak-refs --no-pack --no-gitignore --no-typescript -- --locked`, with `CARGO_ENCODED_RUSTFLAGS` path remapping via `[justfile:_wasm-pack]`).
 
-A tracked static CommonJS facade (`js/index.js`) and TypeScript declarations (`js/index.d.ts`) wrap `pkg/aes_siv_wasm.js` and are published from the root `package.json` (`@skunkteam/aes-siv` v2.0.0) with `"exports"` exposing only `"."` and `"./package.json"`.
+A tracked static CommonJS facade (`js/index.js`) and TypeScript declarations (`js/index.d.ts`) wrap `pkg/aes_siv_wasm.js` and are published from the root `package.json` (`@skunkteam/aes-siv`) with `"exports"` exposing only `"."` and `"./package.json"`.
 
 Release builds configure `opt-level = 3`, `lto = "fat"`, and `codegen-units = 1` (`[Cargo.toml:profile.release]`), leaving `panic` and `strip` unset so `wasm-pack build` and `wasm-pack test --release --node` share one `target/wasm32-unknown-unknown/release` cache and `target_features` stay intact for `wasm-opt`. `[package.metadata.wasm-pack.profile.release]` configures `wasm-opt = ["-O3", "-g"]` to preserve the WASM `name` custom section.
 
@@ -160,14 +160,19 @@ npm ci
 Verification commands:
 
 - Run the full local and CI verification gate (formatting, host and `wasm32` `clippy`, Rust host and WASM tests, `pkg/` build, Node.js contract/lifecycle suite, packaging/tarball suite, and TypeScript checks): `just check`
-- Run formatting and lints only: `just lint` (`cargo fmt --check`, host `cargo clippy --all-targets --all-features -- -D warnings`, and `wasm32` `cargo clippy --target wasm32-unknown-unknown --all-targets --all-features -- -D warnings`)
-- Run Rust host and WASM tests: `just test-rust` (`cargo test` and `wasm-pack test --release --node`)
+- Run formatting and lints only: `just lint` (`cargo fmt --check`, host `cargo clippy --locked --all-targets --all-features -- -D warnings`, and `wasm32` `cargo clippy --locked --target wasm32-unknown-unknown --all-targets --all-features -- -D warnings`)
+- Run Rust host and WASM tests: `just test-rust` (`cargo test --locked` and `wasm-pack test --release --node -- --locked`)
 - Run Node.js facade and lifecycle tests: `just test-node` (builds `pkg/` and runs `node --expose-gc --test tests/js/*.test.mjs`)
 - Run backend-agnostic Node.js contract suite only (portable via `AES_SIV_MODULE` / `AES_SIV_BACKEND`): `just test-contract` (see [tests/js/README.md](https://github.com/skunkteam/aes-siv/blob/master/tests/js/README.md))
 - Run packaging, `.wasm` hygiene, and offline tarball consumer checks: `just test-pack` (builds `pkg/` and runs `node --test tests/packaging.test.mjs`)
 - Run TypeScript contract checks (requires `npm ci`): `just test-types` (`./node_modules/.bin/tsc -p tests/js/tsconfig.json --noEmit`)
 - Run Rust and Node.js test suites: `just test` (`just test-rust` followed by `just test-node`)
-- Publish to npm from the repository root only (runs `"prepublishOnly": "just check"` automatically; verify beforehand with `npm publish --dry-run`): `npm publish`
+
+## Releasing
+
+Releases are automated via [`.github/workflows/release.yml`](https://github.com/skunkteam/aes-siv/blob/master/.github/workflows/release.yml) using GitHub Actions OIDC Trusted Publishing and npm **Staged Publishing** (`npm stage publish` with `--provenance`), followed by manual 2FA approval on npm. Do not publish directly from a developer machine with `npm publish`.
+
+See [RELEASING.md](https://github.com/skunkteam/aes-siv/blob/master/RELEASING.md) for one-time GitHub/npm configuration, version-sync rules, GitHub Release tagging, and post-CI `npm stage` review/approval commands.
 
 ## License
 

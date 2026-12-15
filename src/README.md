@@ -2,7 +2,7 @@
 
 ## Overview
 
-Core Rust library source for the `aes-siv` package (`[Cargo.toml:package]` v2.0.0, Rust Edition `2024`, MSRV `rust-version = "1.89"`, `publish = false`; `[Cargo.toml:lib]` target `aes_siv_wasm` with `crate-type = ["cdylib", "rlib"]`). It wraps the upstream `aes-siv` crate (`0.8.0`) via `wasm-bindgen` (`0.2.130`) to expose a minimal deterministic AES-128-SIV (RFC 5297) authenticated encryption interface to the JavaScript facade (`js/index.js`).
+Core Rust library source for the `aes-siv` package (`[Cargo.toml:package]`, Rust Edition `2024`, MSRV `rust-version = "1.89"`, `publish = false`; `[Cargo.toml:lib]` target `aes_siv_wasm` with `crate-type = ["cdylib", "rlib"]`). It wraps the upstream `aes-siv` crate (`0.8.0`) via `wasm-bindgen` (`0.2.130`) to expose a minimal deterministic AES-128-SIV (RFC 5297) authenticated encryption interface to the JavaScript facade (`js/index.js`).
 
 Release builds (`[Cargo.toml:profile.release]`) set `opt-level = 3`, `lto = "fat"`, and `codegen-units = 1`, intentionally leaving both `panic` and `strip` unset (`wasm32-unknown-unknown` defaults to `panic = "abort"` at the target level so `wasm-pack build` and `wasm-pack test --release --node` share a single release compilation cache, and leaving `strip` unset preserves `target_features` for `wasm-opt`). `[package.metadata.wasm-pack.profile.release]` sets `wasm-opt = ["-O3", "-g"]` to preserve the WASM `name` custom section for readable function names in stack traces.
 
@@ -42,5 +42,5 @@ Release builds (`[Cargo.toml:profile.release]`) set `opt-level = 3`, `lto = "fat
 ## Verification
 
 - Formatting and lints (host and `wasm32`, exercising the compile-time `ZeroizeOnDrop` assertion and optional `console_error_panic_hook` feature): `just lint`
-- Rust host tests (including exact-capacity `Cipher::encrypt` checks in `tests/node.rs`) and release WASM tests: `just test-rust` (`cargo test` and `wasm-pack test --release --node`)
+- Rust host tests (including exact-capacity `Cipher::encrypt` checks in `tests/node.rs`) and release WASM tests: `just test-rust` (`cargo test --locked` and `wasm-pack test --release --node -- --locked`)
 - Full repository verification gate: `just check`
